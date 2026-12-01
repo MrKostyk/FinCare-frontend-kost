@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.chart.PieChart?>
+<StackPane xmlns:fx="http://javafx.com/fxml/1" fx:id="root">
+    <VBox fx:id="auth" alignment="CENTER" spacing="18">
+        <Label text="finKor." styleClass="brand-large"/>
+        <VBox fx:id="loginPage" styleClass="card" spacing="14" maxWidth="400">
+            <Label text="Welcome back" styleClass="heading"/>
+            <Label text="Sign in to your account" styleClass="muted"/>
+            <Label text="Email"/><TextField fx:id="email" promptText="Email address"/>
+            <Label text="Password"/><PasswordField fx:id="password" promptText="Password" onAction="#login"/>
+            <Button text="Sign in" onAction="#login" styleClass="primary" maxWidth="Infinity"/>
+            <Hyperlink text="Create an account" onAction="#showRegistration"/>
+            <Hyperlink text="View interface" onAction="#viewInterface"/>
+        </VBox>
+        <VBox fx:id="registrationPage" styleClass="card" spacing="12" maxWidth="400">
+            <Label text="Create your profile" styleClass="heading"/>
+            <TextField fx:id="firstName" promptText="First name"/>
+            <TextField fx:id="lastName" promptText="Last name"/>
+            <TextField fx:id="registerEmail" promptText="Email address"/>
+            <PasswordField fx:id="registerPassword" promptText="Password"/>
+            <Button text="Register" onAction="#register" styleClass="primary" maxWidth="Infinity"/>
+            <Hyperlink text="Back to sign in" onAction="#showLogin"/>
+        </VBox>
+        <Label fx:id="authMessage" wrapText="true" maxWidth="400" styleClass="message"/>
+    </VBox>
+    <VBox fx:id="workspace" styleClass="workspace" spacing="14">
+        <HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="8">
+            <Label text="finKor." styleClass="brand"/><Region prefWidth="18"/>
+            <Button fx:id="mainNav" text="Main" onAction="#showMain" styleClass="nav"/>
+            <Button fx:id="accountsNav" text="Accounts" onAction="#showAccounts" styleClass="nav"/>
+            <Button fx:id="transferNav" text="Transfer" onAction="#showTransfer" styleClass="nav"/>
+            <Button fx:id="exchangeNav" text="Exchange" onAction="#showExchange" styleClass="nav"/>
+            <Button fx:id="historyNav" text="History" onAction="#showHistory" styleClass="nav"/>
+            <Button fx:id="beneficiariesNav" text="Recipients" onAction="#showBeneficiaries" styleClass="nav"/>
+            <Button fx:id="adminNav" text="Admin" onAction="#showAdmin" styleClass="nav"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="profileNav" text="Settings" onAction="#showProfile" styleClass="nav"/>
+            <Button fx:id="sessionButton" text="Sign in" onAction="#logout" styleClass="nav"/>
+        </HBox>
+        <StackPane VBox.vgrow="ALWAYS">
+            <HBox fx:id="mainPage" spacing="16" styleClass="dashboard">
+                <VBox prefWidth="158" minWidth="148" maxWidth="174" spacing="16" styleClass="account-rail">
+                    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS" styleClass="clean-scroll">
+                        <content><VBox fx:id="accountCards" spacing="14"/></content>
+                    </ScrollPane>
+                    <Hyperlink text="+ New account" onAction="#showAccounts"/>
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Label fx:id="avatar" styleClass="avatar"/>
+                        <VBox spacing="3" HBox.hgrow="ALWAYS"><Label fx:id="railName" wrapText="true" styleClass="strong"/><Hyperlink text="Settings ›" onAction="#showProfile"/></VBox>
+                    </HBox>
+                </VBox>
+                <VBox prefWidth="455" minWidth="360" HBox.hgrow="ALWAYS" styleClass="card" spacing="16">
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <ComboBox fx:id="mainAccount" promptText="Select account" onAction="#selectAccount" prefWidth="195" styleClass="account-picker"/>
+                        <Region HBox.hgrow="ALWAYS"/><Button text="•••" onAction="#showAccounts" styleClass="more"/>
+                    </HBox>
+                    <Label fx:id="balance" styleClass="main-balance" wrapText="true"/>
+                    <Label fx:id="accountStatus" styleClass="account-status"/>
+                    <HBox spacing="12">
+                        <Button fx:id="sendButton" text="↗  Send Money" onAction="#sendFromMain" maxWidth="Infinity" HBox.hgrow="ALWAYS" styleClass="primary"/>
+                        <Button fx:id="receiveButton" text="↓  Receive" onAction="#receive" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                    </HBox>
+                    <Separator/>
+                    <HBox alignment="CENTER_LEFT" spacing="8"><Label text="Recent Transactions" styleClass="section-title"/><Region HBox.hgrow="ALWAYS"/><Hyperlink text="See all →" onAction="#showHistory"/></HBox>
+                    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS" styleClass="clean-scroll"><content><VBox fx:id="recentRows" spacing="0"/></content></ScrollPane>
+                </VBox>
+                <VBox prefWidth="475" minWidth="405" HBox.hgrow="ALWAYS" spacing="16">
+                    <VBox styleClass="card" spacing="12" VBox.vgrow="ALWAYS">
+                        <HBox alignment="CENTER_LEFT" spacing="8"><Label text="Spending Overview" styleClass="section-title"/><Region HBox.hgrow="ALWAYS"/><ComboBox fx:id="period" onAction="#updateDashboard" prefWidth="130"/></HBox>
+                        <HBox alignment="CENTER" spacing="8" VBox.vgrow="ALWAYS">
+                            <StackPane prefWidth="230" minWidth="190" minHeight="215" prefHeight="250" HBox.hgrow="ALWAYS">
+                                <Region fx:id="emptyChart" minWidth="170" minHeight="170" maxWidth="170" maxHeight="170" styleClass="empty-chart" mouseTransparent="true"/>
+                                <PieChart fx:id="chart" animated="false" legendVisible="false" labelsVisible="false" startAngle="90"/>
+                                <VBox alignment="CENTER" spacing="3" maxWidth="104" maxHeight="104" minWidth="104" minHeight="104" styleClass="chart-center" mouseTransparent="true">
+                                    <Label fx:id="chartTotal" styleClass="chart-total" wrapText="true" textAlignment="CENTER" maxWidth="98"/><Label text="Total sent" styleClass="muted"/>
+                                </VBox>
+                            </StackPane>
+                            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" prefWidth="174" minWidth="145" styleClass="clean-scroll"><content><VBox fx:id="legend" spacing="13"/></content></ScrollPane>
+                        </HBox>
+                        <Label text="Outgoing transfers by recipient" styleClass="muted" wrapText="true"/>
+                    </VBox>
+                    <VBox styleClass="card" spacing="16" VBox.vgrow="ALWAYS">
+                        <Label text="Account Management" styleClass="section-title"/>
+                        <Button fx:id="freezeButton" onAction="#freezeMain" styleClass="freeze-card" maxWidth="Infinity">
+                            <graphic><HBox spacing="14" alignment="CENTER_LEFT"><Label text="❄" styleClass="freeze-icon"/><VBox spacing="5" HBox.hgrow="ALWAYS"><Label fx:id="freezeTitle" text="Freeze Account" styleClass="management-title"/><Label fx:id="freezeDescription" text="Temporarily block all transactions on this account." wrapText="true" styleClass="muted"/></VBox><Label text="›" styleClass="arrow"/></HBox></graphic>
+                        </Button>
+                        <Button fx:id="deleteButton" onAction="#closeMain" styleClass="delete-card" maxWidth="Infinity">
+                            <graphic><HBox spacing="14" alignment="CENTER_LEFT"><Label text="×" styleClass="delete-icon"/><VBox spacing="5" HBox.hgrow="ALWAYS"><Label text="Delete Account" styleClass="delete-title"/><Label text="Request permanent closure of this account." wrapText="true" styleClass="muted"/></VBox><Label text="›" styleClass="arrow"/></HBox></graphic>
+                        </Button>
+                    </VBox>
+                </VBox>
+            </HBox>
+            <VBox fx:id="accountsPage" spacing="16" styleClass="page">
+                <Label text="Accounts" styleClass="heading"/>
+                <VBox styleClass="card" spacing="12"><Label text="Open an account" styleClass="section-title"/><HBox spacing="12"><ComboBox fx:id="newCurrency" promptText="Currency" prefWidth="180"/><Button text="Open account" onAction="#openAccount" styleClass="primary"/></HBox></VBox>
+                <VBox styleClass="card" spacing="14" VBox.vgrow="ALWAYS"><Label text="Your bank accounts" styleClass="section-title"/>
+                    <TableView fx:id="accountsTable" VBox.vgrow="ALWAYS"/>
+                    <HBox spacing="10"><Button text="Freeze" onAction="#freezeSelected"/><Button text="Unfreeze" onAction="#unfreezeSelected"/><Button text="Close account" onAction="#closeSelected" styleClass="danger"/></HBox>
+                </VBox>
+            </VBox>
+            <VBox fx:id="transferPage" styleClass="page" spacing="16">
+                <Label text="Transfer money" styleClass="heading"/>
+                <HBox spacing="18" alignment="TOP_LEFT">
+                    <VBox styleClass="card" spacing="14" HBox.hgrow="ALWAYS" prefWidth="510">
+                        <Label text="Payment details" styleClass="section-title"/>
+                        <Label text="From account"/><ComboBox fx:id="transferFrom" promptText="Select account" maxWidth="Infinity"/>
+                        <Label text="Recipient"/><ComboBox fx:id="transferTo" promptText="Select recipient" maxWidth="Infinity"/>
+                        <Hyperlink text="Manage saved recipients" onAction="#showBeneficiaries"/>
+                        <Label text="Amount"/><TextField fx:id="transferAmount" promptText="Amount"/>
+                        <Label text="Reference (optional)"/><TextField fx:id="reference" promptText="Payment reference"/>
+                        <Button text="Review transfer" onAction="#previewTransfer" styleClass="primary" maxWidth="Infinity"/>
+                    </VBox>
+                    <VBox styleClass="card" spacing="18" HBox.hgrow="ALWAYS" prefWidth="390"><Label text="Transfer summary" styleClass="section-title"/><Label text="Recipient receives" styleClass="muted"/><Label fx:id="transferQuote" text="—" styleClass="main-balance" wrapText="true"/><Separator/><Label text="Review the destination and amount before confirming." wrapText="true" styleClass="muted"/><Button text="Confirm transfer" onAction="#confirmTransfer" styleClass="primary" maxWidth="Infinity"/></VBox>
+                </HBox>
+            </VBox>
+            <VBox fx:id="exchangePage" spacing="16" styleClass="page" alignment="TOP_CENTER">
+                <Label text="Currency exchange" styleClass="heading"/>
+                <VBox styleClass="card" maxWidth="560" prefWidth="560" spacing="14">
+                    <Label text="Convert between your accounts" styleClass="section-title"/>
+                    <VBox styleClass="exchange-box" spacing="8"><Label text="YOU SEND" styleClass="muted"/><ComboBox fx:id="exchangeFrom" promptText="Select source account" maxWidth="Infinity"/><TextField fx:id="exchangeAmount" promptText="Amount" styleClass="amount-input"/></VBox>
+                    <HBox alignment="CENTER"><Button text="⇅  Swap currencies" onAction="#swap"/></HBox>
+                    <VBox styleClass="exchange-box" spacing="8"><Label text="YOU RECEIVE" styleClass="muted"/><ComboBox fx:id="exchangeTo" promptText="Select destination account" maxWidth="Infinity"/><Label fx:id="exchangeQuote" text="—" styleClass="main-balance"/></VBox>
+                    <Label fx:id="exchangeRate" text="Exchange rate: —" wrapText="true" styleClass="muted"/>
+                    <HBox spacing="12"><Button text="Preview rate" onAction="#previewExchange" maxWidth="Infinity" HBox.hgrow="ALWAYS"/><Button text="Confirm exchange" onAction="#confirmExchange" styleClass="primary" maxWidth="Infinity" HBox.hgrow="ALWAYS"/></HBox>
+                </VBox>
+            </VBox>
+            <VBox fx:id="historyPage" spacing="16" styleClass="page"><Label text="Transaction history" styleClass="heading"/><VBox styleClass="card" VBox.vgrow="ALWAYS" spacing="12"><Label text="All transactions" styleClass="section-title"/><TableView fx:id="historyTable" VBox.vgrow="ALWAYS"/></VBox></VBox>
+            <VBox fx:id="beneficiariesPage" spacing="16" styleClass="page">
+                <Label text="Recipients" styleClass="heading"/>
+                <VBox styleClass="card" spacing="12"><Label text="Save a recipient" styleClass="section-title"/><HBox spacing="12"><TextField fx:id="recipientNumber" promptText="Account number" HBox.hgrow="ALWAYS"/><TextField fx:id="recipientName" promptText="Nickname" HBox.hgrow="ALWAYS"/><Button text="Add recipient" onAction="#addRecipient" styleClass="primary"/></HBox></VBox>
+                <VBox styleClass="card" spacing="12" VBox.vgrow="ALWAYS"><TableView fx:id="beneficiariesTable" VBox.vgrow="ALWAYS"/><Button text="Remove selected" onAction="#removeRecipient" styleClass="danger"/></VBox>
+            </VBox>
+            <VBox fx:id="profilePage" spacing="16" styleClass="page"><Label text="Settings" styleClass="heading"/><VBox styleClass="card" spacing="14"><Label text="Personal information" styleClass="section-title"/><Label fx:id="profileName" styleClass="heading"/><Label fx:id="profileEmail" styleClass="muted"/><Label fx:id="profileStatus"/><Button text="Sign out" onAction="#logout"/></VBox><VBox styleClass="card" spacing="12"><Label text="Delete profile" styleClass="section-title"/><Label text="Request permanent deletion of your profile." styleClass="muted"/><Button text="Delete profile" onAction="#deleteProfile" styleClass="danger"/></VBox></VBox>
+            <VBox fx:id="adminPage" spacing="16" styleClass="page"><Label text="Administration" styleClass="heading"/><VBox styleClass="card" spacing="12" VBox.vgrow="ALWAYS"><Label text="Registered users" styleClass="section-title"/><TableView fx:id="usersTable" VBox.vgrow="ALWAYS"/></VBox></VBox>
+        </StackPane>
+        <Label fx:id="message" styleClass="message" wrapText="true"/>
+    </VBox>
+</StackPane>
