@@ -1,22 +1,96 @@
 package com.fincarefrontend;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fincarefrontend.api.BankApi;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.stage.Stage;
+import javafx.scene.control.*;
+import javafx.stage.*;
+import java.util.concurrent.Callable;
+import java.util.function.Consumer;
 
 public class FinCareApp extends Application {
-    @Override
-    public void start(Stage stage) throws Exception {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("AppEntry.fxml"));
-        loader.setController(new BankController(BankServiceFactory.INSTANCE.getBankService()));
-        Scene scene = new Scene(loader.load(), 1280, 900);
-        scene.getStylesheets().add(getClass().getResource("style.css").toExternalForm());
+    public static final BankApi api = new BankApi();
+    public static Stage stage;
+    public static Workspace workspace;
+    public static JsonNode user, account;
+    public static java.util.List<JsonNode> accounts = java.util.List.of(), recipients = java.util.List.of(), transfers = java.util.List.of();
+
+    @Override public void start(Stage primary) {
+        stage = primary;
         stage.setTitle("FinCare");
-        stage.setMinWidth(1150);
-        stage.setMinHeight(760);
-        stage.setScene(scene);
+        screen("Login", 440, 455);
         stage.show();
+    }
+
+    public static FXMLLoader loader(String name) {
+        return new FXMLLoader(FinCareApp.class.getResource(name + ".fxml"));
+    }
+
+    public static void screen(String name, int width, int height) {
+        try {
+            Parent root = loader(name).load();
+            stage.setMinWidth(name.equals("Workspace") ? 650 : 400);
+            stage.setMinHeight(name.equals("Register") ? 510 : 420);
+            stage.setScene(new Scene(root, width, height));
+            stage.sizeToScene();
+            stage.centerOnScreen();
+        } catch (Exception e) {
+            throw new IllegalStateException("Cannot open " + name, e);
+        }
+    }
+
+    public static void dialog(String name, Consumer<Object> configure) {
+        try {
+            var loader = loader(name);
+            Parent root = loader.load();
+            configure.accept(loader.getController());
+            Stage popup = new Stage();
+            popup.initOwner(stage);
+            popup.initModality(Modality.WINDOW_MODAL);
+            popup.setTitle("FinCare");
+            popup.setScene(new Scene(root));
+            popup.showAndWait();
+        } catch (Exception e) {
+            throw new IllegalStateException("Cannot open " + name, e);
+        }
+    }
+
+    public static <T> void run(javafx.scene.Node anchor, Callable<T> work, Consumer<T> success) {
+        Parent root = anchor.getScene().getRoot();
+        root.setDisable(true);
+        var window = (Stage) root.getScene().getWindow();
+        javafx.event.EventHandler<WindowEvent> guard = WindowEvent::consume;
+        window.addEventFilter(WindowEvent.WINDOW_CLOSE_REQUEST, guard);
+        Thread.startVirtualThread(() -> {
+            try {
+                T result = work.call();
+                Platform.runLater(() -> {
+                    root.setDisable(false);
+                    window.removeEventFilter(WindowEvent.WINDOW_CLOSE_REQUEST, guard);
+                    success.accept(result);
+                });
+            } catch (Exception e) {
+                Platform.runLater(() -> {
+                    root.setDisable(false);
+                    window.removeEventFilter(WindowEvent.WINDOW_CLOSE_REQUEST, guard);
+                    var alert = new Alert(Alert.AlertType.ERROR, e.getMessage() == null ? "Cannot reach the bank." : e.getMessage());
+                    alert.initOwner(window);
+                    alert.showAndWait();
+                });
+            }
+        });
+    }
+
+    public static boolean adminRole() {
+        return user != null && user.path("role").asText().equals("ADMIN");
+    }
+
+    public static String fullName() {
+        return user.path("firstName").asText() + " " + user.path("lastName").asText();
     }
 
     public static void main(String[] args) {

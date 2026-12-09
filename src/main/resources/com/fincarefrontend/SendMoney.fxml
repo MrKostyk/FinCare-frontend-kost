@@ -1,0 +1,15 @@
+<?xml version="1.0" ?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.chart.PieChart?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fincarefrontend.transfers.SendMoney" stylesheets="@style.css" styleClass="card" spacing="12" prefWidth="390">
+    <Label text="Send money" styleClass="heading" wrapText="true"/>
+    <Label fx:id="source" wrapText="true"/>
+    <ComboBox fx:id="recipient" promptText="Choose a recipient" maxWidth="Infinity"/>
+    <TextField fx:id="target" promptText="New recipient’s account ID, or your own IBAN" maxWidth="Infinity"/>
+    <TextField fx:id="amount" promptText="Amount in source currency" maxWidth="Infinity"/>
+    <TextField fx:id="reference" promptText="Reference (optional)" maxWidth="Infinity"/>
+    <TextField fx:id="nickname" promptText="Recipient nickname (optional)" maxWidth="Infinity"/>
+    <Button text="Send money" onAction="#send" styleClass="primary"/>
+    <Label fx:id="message" wrapText="true" styleClass="message"/>
+</VBox>

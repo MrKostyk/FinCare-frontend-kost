@@ -1,0 +1,15 @@
+<?xml version="1.0" ?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.chart.PieChart?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fincarefrontend.users.Auth" stylesheets="@style.css" styleClass="card" spacing="12" prefWidth="390">
+    <Label text="FinCare" styleClass="brand-large" wrapText="true"/>
+    <Label text="Welcome back" styleClass="heading" wrapText="true"/>
+    <Label text="Sign in to your account" styleClass="muted" wrapText="true"/>
+    <TextField fx:id="email" promptText="Email address" maxWidth="Infinity"/>
+    <PasswordField fx:id="password" promptText="Password" maxWidth="Infinity"/>
+    <Button text="Sign in" onAction="#login" styleClass="primary"/>
+    <Button text="Create an account" onAction="#registration" styleClass="hyperlink"/>
+    <Button text="Admin sign in" onAction="#admin" styleClass="nav"/>
+    <Label fx:id="message" wrapText="true" styleClass="message"/>
+</VBox>

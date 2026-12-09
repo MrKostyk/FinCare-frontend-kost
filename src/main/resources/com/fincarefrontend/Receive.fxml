@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.VBox?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fincarefrontend.accounts.Receive" stylesheets="@style.css" styleClass="card" spacing="12" prefWidth="390">
+    <Label text="Receive money" styleClass="heading"/>
+    <Label text="IBAN"/>
+    <TextField fx:id="number" editable="false"/>
+    <Label text="Account ID for FinCare transfers"/>
+    <TextField fx:id="id" editable="false"/>
+</VBox>
