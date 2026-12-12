@@ -1,10 +1,9 @@
 <?xml version="1.0" ?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.chart.PieChart?>
 <VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fincarefrontend.accounts.NewAccount" stylesheets="@style.css" styleClass="card" spacing="12" prefWidth="390">
-    <Label text="New account" styleClass="heading" wrapText="true"/>
-    <ComboBox fx:id="currency" promptText="Currency" maxWidth="Infinity"/>
-    <Button text="Open account" onAction="#open" styleClass="primary"/>
+    <Label text="%new.account" styleClass="heading" wrapText="true"/>
+    <ComboBox fx:id="currency" promptText="%currency" maxWidth="Infinity"/>
+    <Button text="%open.account" onAction="#open" styleClass="primary"/>
     <Label fx:id="message" wrapText="true" styleClass="message"/>
 </VBox>

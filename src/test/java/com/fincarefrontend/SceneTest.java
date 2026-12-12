@@ -3,13 +3,17 @@ package com.fincarefrontend;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import javafx.application.Platform;
 import javafx.scene.Parent;
+
 import java.util.List;
 import java.util.concurrent.*;
+
 import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class SceneTest {
-    @Test void loadsEverySceneWithItsController() throws Exception {
+    @Test
+    void loadsEverySceneWithItsController() throws Exception {
         var finished = new CompletableFuture<Void>();
         Platform.startup(() -> {
             try {
@@ -21,6 +25,28 @@ class SceneTest {
                         "Admin", "NewAccount", "SendMoney", "SaveRecipient", "TransferDetails")) {
                     Parent root = FinCareApp.loader(view).load();
                     assertNotNull(root, view);
+                }
+                assertEquals("10M", com.fincarefrontend.accounts.Money.compact(new java.math.BigDecimal("10000000")));
+                assertEquals("100M", com.fincarefrontend.accounts.Money.compact(new java.math.BigDecimal("100000000")));
+                Language.toggle();
+                for (String view : List.of("Login", "Register", "Workspace", "Home", "Admin", "Settings", "SendMoney", "Receive", "History", "TransferDetails", "SaveRecipient", "NewAccount"))
+                    assertNotNull(FinCareApp.loader(view).load());
+                Language.toggle();
+                for (int language = 0; language < 2; language++) {
+                    for (int width : new int[]{400, 800, 1140, 1440}) {
+                        Parent root = FinCareApp.loader("Workspace").load();
+                        new javafx.scene.Scene(root, width, 700);
+                        FinCareApp.workspace.page("Home");
+                        root.applyCss();
+                        root.layout();
+                        var dashboard = (javafx.scene.layout.TilePane) root.lookup("#mainPage");
+                        assertNotNull(dashboard);
+                        for (var child : dashboard.getChildren()) {
+                            assertTrue(child.getBoundsInParent().getMaxX() <= dashboard.getWidth() + 1,
+                                    "Dashboard overflows at " + width);
+                        }
+                    }
+                    Language.toggle();
                 }
                 finished.complete(null);
             } catch (Throwable failure) {

@@ -2,6 +2,7 @@ package com.fincarefrontend.api;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
 import java.io.Reader;
 import java.net.URI;
 import java.net.http.*;
@@ -35,6 +36,15 @@ public final class BankApi {
         return System.getenv().getOrDefault("FINCARE_API_URL", config.getProperty("FINCARE_API_URL", "http://localhost:8080")).replaceAll("/+$", "");
     }
 
+    public static final class Failure extends IllegalStateException {
+        public final int status;
+
+        Failure(int status, String message) {
+            super(message);
+            this.status = status;
+        }
+    }
+
     public JsonNode get(String path) throws Exception {
         return request("GET", path, null);
     }
@@ -51,7 +61,7 @@ public final class BankApi {
             } catch (Exception ignored) {
                 // A reverse proxy may return HTML instead of the bank's JSON error.
             }
-            throw new IllegalStateException(message);
+            throw new Failure(response.statusCode(), message);
         }
         return json.readTree(response.body());
     }

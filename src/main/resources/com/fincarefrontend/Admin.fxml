@@ -1,20 +1,20 @@
 <?xml version="1.0" ?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.chart.PieChart?>
 <VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fincarefrontend.users.Admin" stylesheets="@style.css" styleClass="card" spacing="12" prefWidth="390">
-    <Label text="Administration" styleClass="heading" wrapText="true"/>
-    <Label text="Users" styleClass="section-title" wrapText="true"/>
+    <Label text="%administration" styleClass="heading" wrapText="true"/>
+    <Label text="%users" styleClass="section-title" wrapText="true"/>
+
+    <FlowPane hgap="8" vgap="6">
+        <Button text="%activate.user" onAction="#activate" styleClass="primary"/>
+        <Button text="%suspend.user" onAction="#suspend" styleClass="danger"/>
+    </FlowPane>
+    
+    <ComboBox fx:id="account" promptText="%select.a.bank.account" maxWidth="Infinity"/>
+    <FlowPane hgap="8" vgap="6">
+        <Button fx:id="activateBank" text="%activate.account" onAction="#activateAccount" styleClass="primary"/>
+        <Button fx:id="freezeBank" text="%freeze.account" onAction="#freeze" styleClass="danger"/>
+    </FlowPane>
     <ListView fx:id="users" VBox.vgrow="ALWAYS"/>
-    <HBox spacing="8">
-        <Button text="Activate user" onAction="#activate" styleClass="primary"/>
-        <Button text="Suspend user" onAction="#suspend" styleClass="danger"/>
-    </HBox>
-    <Label text="Account management" styleClass="section-title" wrapText="true"/>
-    <TextField fx:id="account" promptText="Account ID" maxWidth="Infinity"/>
-    <HBox spacing="8">
-        <Button text="Activate account" onAction="#activateAccount" styleClass="primary"/>
-        <Button text="Freeze account" onAction="#freeze" styleClass="danger"/>
-    </HBox>
     <Label fx:id="message" wrapText="true" styleClass="message"/>
 </VBox>

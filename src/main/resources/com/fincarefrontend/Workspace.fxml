@@ -1,20 +1,20 @@
 <?xml version="1.0" ?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.chart.PieChart?>
 <BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fincarefrontend.Workspace" stylesheets="@style.css" styleClass="workspace" prefWidth="1120" prefHeight="710">
     <top>
-        <HBox alignment="CENTER_LEFT" spacing="8" styleClass="topbar">
-            <Label text="FinCare" styleClass="brand"/>
-            <Button text="Home" onAction="#home" styleClass="nav"/>
-            <Button text="History" onAction="#history" styleClass="nav"/>
-            <Button fx:id="adminNav" text="Admin" onAction="#admin" styleClass="nav"/>
+        <FlowPane alignment="CENTER_LEFT" hgap="8" vgap="4" styleClass="topbar">
+            <Label text="%fincare" styleClass="brand"/>
+            <Button text="%refresh" onAction="#refreshCurrent" styleClass="nav"/>
+            <Button text="%home" onAction="#home" styleClass="nav"/>
+            <Button text="%history" onAction="#history" styleClass="nav"/>
+            <Button fx:id="adminNav" text="%admin" onAction="#admin" styleClass="nav"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <Button text="Settings" onAction="#settings" styleClass="nav"/>
-            <Button text="Sign out" onAction="#logout" styleClass="nav"/>
-        </HBox>
+            <Button text="%settings" onAction="#settings" styleClass="nav"/>
+            <Button text="%sign.out" onAction="#logout" styleClass="nav"/>
+        </FlowPane>
     </top>
     <center>
-        <ScrollPane fitToWidth="true" fitToHeight="true" fx:id="content" styleClass="clean-scroll"/>
+        <ScrollPane style="-fx-padding: 14 0 0 0;" fitToWidth="true" fitToHeight="true" fx:id="content" styleClass="clean-scroll"/>
     </center>
 </BorderPane>

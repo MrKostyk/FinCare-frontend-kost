@@ -1,15 +1,15 @@
 <?xml version="1.0" ?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.chart.PieChart?>
 <VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fincarefrontend.transfers.Details" stylesheets="@style.css" styleClass="card" spacing="12" prefWidth="390">
-    <Label text="Transfer details" styleClass="heading" wrapText="true"/>
-    <Label text="Date" styleClass="muted" wrapText="true"/>
+    <Label text="%transfer.details" styleClass="heading" wrapText="true"/>
+    <Label text="%date" styleClass="muted" wrapText="true"/>
     <Label fx:id="date" wrapText="true"/>
-    <Label text="Original amount" styleClass="muted" wrapText="true"/>
+    <Label text="%original.amount" styleClass="muted" wrapText="true"/>
     <Label fx:id="amount" wrapText="true"/>
-    <Label text="Reference" styleClass="muted" wrapText="true"/>
+    <Label text="%reference" styleClass="muted" wrapText="true"/>
     <Label fx:id="reference" wrapText="true"/>
-    <Label text="Counterparty" styleClass="muted" wrapText="true"/>
+    <Label text="%counterparty" styleClass="muted" wrapText="true"/>
     <Label fx:id="name" wrapText="true"/>
+    <Button fx:id="saveContact" text="%save.contact" onAction="#save" styleClass="primary"/>
 </VBox>

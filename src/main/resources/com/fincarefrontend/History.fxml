@@ -1,16 +1,15 @@
 <?xml version="1.0" ?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.chart.PieChart?>
 <VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fincarefrontend.transfers.History" stylesheets="@style.css" styleClass="card" spacing="12" prefWidth="390">
-    <Label text="History" styleClass="heading" wrapText="true"/>
+    <Label text="%history" styleClass="heading" wrapText="true"/>
     <Label fx:id="caption"/>
     <TableView fx:id="table" VBox.vgrow="ALWAYS">
         <columns>
-            <TableColumn fx:id="date" text="Date"/>
-            <TableColumn fx:id="amount" text="Original amount"/>
-            <TableColumn fx:id="name" text="Counterparty"/>
+            <TableColumn fx:id="date" text="%date"/>
+            <TableColumn fx:id="amount" text="%original.amount"/>
+            <TableColumn fx:id="name" text="%counterparty"/>
         </columns>
     </TableView>
-    <Button text="View details" onAction="#details" styleClass="nav"/>
+    <Button text="%view.details" onAction="#details" styleClass="nav"/>
 </VBox>

@@ -1,12 +1,11 @@
 <?xml version="1.0" ?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.chart.PieChart?>
 <VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fincarefrontend.users.Settings" stylesheets="@style.css" styleClass="card" spacing="12" prefWidth="390">
-    <Label text="Settings" styleClass="heading" wrapText="true"/>
-    <Label text="Name" wrapText="true"/>
+    <Label text="%settings" styleClass="heading" wrapText="true"/>
+    <Label text="%name" wrapText="true"/>
     <TextField fx:id="name" editable="false"/>
-    <Label text="Email" wrapText="true"/>
+    <Label text="%email" wrapText="true"/>
     <TextField fx:id="email" editable="false"/>
-    <Label text="Your bank’s current API supports viewing your profile. Name, email and password changes are unavailable." styleClass="muted" wrapText="true"/>
+    <Label text="%profile.changes.are.unavailable.on.this.server" styleClass="muted" wrapText="true"/>
 </VBox>

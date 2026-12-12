@@ -1,12 +1,11 @@
 <?xml version="1.0" ?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.chart.PieChart?>
 <VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fincarefrontend.transfers.SaveRecipient" stylesheets="@style.css" styleClass="card" spacing="12" prefWidth="390">
-    <Label text="Transfer completed" styleClass="heading" wrapText="true"/>
-    <Label text="Save this recipient for your next transfer?" wrapText="true"/>
-    <TextField fx:id="nickname" promptText="Nickname" maxWidth="Infinity"/>
-    <Button text="Save recipient" onAction="#save" styleClass="primary"/>
-    <Button text="Done" onAction="#done" styleClass="nav"/>
+    <Label text="%save.contact" styleClass="heading" wrapText="true"/>
+    <Label text="%save.this.recipient.for.your.next.transfer" wrapText="true"/>
+    <TextField fx:id="nickname" promptText="%nickname" maxWidth="Infinity"/>
+    <Button text="%save.recipient" onAction="#save" styleClass="primary"/>
+    <Button text="%done" onAction="#done" styleClass="nav"/>
     <Label fx:id="message" wrapText="true" styleClass="message"/>
 </VBox>

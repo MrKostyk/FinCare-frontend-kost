@@ -67,3 +67,6 @@
 .account-picker { -fx-background-color: transparent; -fx-border-color: transparent; }
 
 .empty-chart { -fx-border-color: #e5ecf5; -fx-border-width: 26; -fx-border-radius: 100; }
+
+.chart-total { -fx-alignment: center; -fx-font-size: 15px; }
+.chart, .chart-content { -fx-padding: 0; }
