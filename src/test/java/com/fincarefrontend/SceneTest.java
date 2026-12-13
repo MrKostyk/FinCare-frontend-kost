@@ -21,6 +21,35 @@ class SceneTest {
                 FinCareApp.user = json.readTree("{\"firstName\":\"Test\",\"lastName\":\"User\",\"role\":\"CUSTOMER\"}");
                 FinCareApp.account = json.readTree("{\"id\":1,\"currency\":\"EUR\",\"balance\":12.50,\"status\":\"ACTIVE\",\"accountNumber\":\"SK123\"}");
                 FinCareApp.accounts = List.of(FinCareApp.account);
+                var transfer = json.createObjectNode().put("senderAccountId", 1)
+                        .put("sourceAmount", new java.math.BigDecimal("5E+2"));
+                assertEquals("500.00 EUR", com.fincarefrontend.transfers.History.amount(transfer));
+                transfer.put("sourceAmount", new java.math.BigDecimal("0.015"));
+                assertEquals("0.015 EUR", com.fincarefrontend.transfers.History.amount(transfer));
+
+                FinCareApp.stage = new javafx.stage.Stage();
+                FinCareApp.stage.setScene(new javafx.scene.Scene(FinCareApp.loader("Workspace").load(), 1120, 710));
+                String originalTitle = Language.bundle().getString("settings");
+                for (int i = 0; i < 2; i++) {
+                    FinCareApp.workspace.settings();
+                    var pane = (javafx.scene.control.ScrollPane) FinCareApp.stage.getScene().lookup("#content");
+                    var button = (javafx.scene.control.Button) pane.getContent().lookup("#languageButton");
+                    button.fire();
+                    assertEquals(i == 1, originalTitle.equals(Language.bundle().getString("settings")));
+                }
+                var loader = FinCareApp.loader("SendMoney");
+                Parent popup = loader.load();
+                var picker = (javafx.scene.control.ComboBox<?>) popup.lookup("#recipient");
+                var form = popup.lookup("#form");
+                assertTrue(form.isVisible() && form.isManaged());
+                assertTrue(popup.lookup("#sendButton").isDisabled());
+                assertNotNull(form.lookup("#iban"));
+                picker.getSelectionModel().clearSelection();
+                assertFalse(form.isManaged());
+                picker.getSelectionModel().selectFirst();
+                assertTrue(form.isManaged());
+                FinCareApp.stage.close();
+
                 for (String view : List.of("Login", "Register", "Workspace", "Home", "Receive", "History", "Settings",
                         "Admin", "NewAccount", "SendMoney", "SaveRecipient", "TransferDetails")) {
                     Parent root = FinCareApp.loader(view).load();

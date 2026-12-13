@@ -11,5 +11,5 @@
     <Label fx:id="reference" wrapText="true"/>
     <Label text="%counterparty" styleClass="muted" wrapText="true"/>
     <Label fx:id="name" wrapText="true"/>
-    <Button fx:id="saveContact" text="%save.contact" onAction="#save" styleClass="primary"/>
+    <Button fx:id="saveContact" text="%new.recipient" onAction="#save" styleClass="primary"/>
 </VBox>

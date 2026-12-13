@@ -36,10 +36,14 @@ public class Home {
             int columns = available >= 1030 ? 3 : available >= 680 ? 2 : 1;
             mainPage.setPrefTileWidth(Math.max(1, Math.floor((available - 12 * (columns - 1)) / columns)));
         });
+        mainPage.heightProperty().addListener((obs, previous, height) -> resizeTiles());
+        mainPage.widthProperty().addListener((obs, previous, width) -> resizeTiles());
         railName.setText(fullName());
         avatar.setText(fullName().strip().substring(0, 1));
         for (var item : accounts) {
-            var button = new Button(item.path("currency").asText() + "\n" + Money.compact(item.path("balance").decimalValue()));
+            String iban = item.path("accountNumber").asText();
+            String suffix = iban.length() > 4 ? " · •••• " + iban.substring(iban.length() - 4) : "";
+            var button = new Button(item.path("currency").asText() + suffix);
             button.setMaxWidth(Double.MAX_VALUE);
             button.getStyleClass().add(item.equals(account) ? "primary" : "account-card");
             button.setOnAction(e -> workspace.select(item));
@@ -52,7 +56,9 @@ public class Home {
         accountStatus.setText(account == null ? "" : Language.text(account.path("status").asText()));
         sendButton.setDisable(!active);
         receiveButton.setDisable(account == null);
-        freezeButton.setDisable(!active || !adminRole());
+        boolean frozen = account != null && "FROZEN".equals(account.path("status").asText());
+        freezeButton.setText(Language.text(frozen ? "Unfreeze account" : "Freeze account"));
+        freezeButton.setDisable(!(active || frozen) || !adminRole());
         freezeButton.setVisible(adminRole());
         freezeButton.setManaged(adminRole());
         deleteButton.setDisable(account == null || account.path("status").asText().equals("CLOSED"));
@@ -124,7 +130,7 @@ public class Home {
 
     @FXML
     private void freezeMain() {
-        confirm("freeze");
+        confirm("FROZEN".equals(account.path("status").asText()) ? "activate" : "freeze");
     }
 
     @FXML
@@ -133,10 +139,21 @@ public class Home {
     }
 
     private void confirm(String action) {
-        var alert = new Alert(Alert.AlertType.CONFIRMATION, Language.text(action.equals("freeze") ? "Freeze this account?" : "Close this account?") + "\n" + number.getText());
+        var alert = new Alert(Alert.AlertType.CONFIRMATION, Language.text(switch (action) {
+            case "activate" -> "Unfreeze account";
+            case "freeze" -> "Freeze this account?";
+            default -> "Close this account?";
+        }) + "\n" + number.getText());
         alert.initOwner(stage);
         if (alert.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
         long key = account.path("id").asLong();
         run(number, () -> AccountsFetcher.change(key, action), result -> workspace.refresh("Home"));
+    }
+
+    private void resizeTiles() {
+        var insets = mainPage.getInsets();
+        double width = mainPage.getWidth() - insets.getLeft() - insets.getRight();
+        double height = mainPage.getHeight() - insets.getTop() - insets.getBottom();
+        mainPage.setPrefTileHeight(width >= 1030 && height >= 440 ? height : -1);
     }
 }

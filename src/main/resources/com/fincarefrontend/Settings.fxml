@@ -3,9 +3,18 @@
 <?import javafx.scene.layout.*?>
 <VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fincarefrontend.users.Settings" stylesheets="@style.css" styleClass="card" spacing="12" prefWidth="390">
     <Label text="%settings" styleClass="heading" wrapText="true"/>
-    <Label text="%name" wrapText="true"/>
-    <TextField fx:id="name" editable="false"/>
-    <Label text="%email" wrapText="true"/>
-    <TextField fx:id="email" editable="false"/>
-    <Label text="%profile.changes.are.unavailable.on.this.server" styleClass="muted" wrapText="true"/>
+    <VBox spacing="9" maxWidth="480">
+        <Label text="%first.name"/>
+        <TextField fx:id="first"/>
+        <Label text="%last.name"/>
+        <TextField fx:id="last"/>
+        <Label text="%email"/>
+        <TextField fx:id="email"/>
+        <PasswordField fx:id="password" promptText="%new.password.optional"/>
+        <PasswordField fx:id="repeat" promptText="%confirm.password"/>
+        <Button fx:id="saveProfile" text="%save.changes" onAction="#save" styleClass="primary"/>
+        <Label fx:id="message" wrapText="true" styleClass="message"/>
+    </VBox>
+    <Separator/>
+    <Button fx:id="languageButton" text="%english.sloven.ina" onAction="#changeLanguage"/>
 </VBox>

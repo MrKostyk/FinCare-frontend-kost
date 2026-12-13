@@ -4,7 +4,7 @@
 <?import javafx.scene.chart.PieChart?>
 <TilePane prefColumns="3" prefTileWidth="340" hgap="12" vgap="12" xmlns:fx="http://javafx.com/fxml/1" fx:id="mainPage" styleClass="dashboard" fx:controller="com.fincarefrontend.accounts.Home" stylesheets="@style.css" minWidth="0">
     <VBox prefWidth="158" minWidth="148" maxWidth="Infinity" spacing="16" styleClass="account-rail">
-        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS" styleClass="clean-scroll">
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" minHeight="56" prefViewportHeight="132" styleClass="clean-scroll">
             <content>
                 <VBox fx:id="accountCards" spacing="14"/>
             </content>
@@ -12,6 +12,7 @@
         <Button fx:id="freezeButton" text="%freeze.account" onAction="#freezeMain"/>
         <Button fx:id="deleteButton" text="%close.account" onAction="#closeMain"/>
         <Hyperlink text="%new.account" onAction="#newAccount"/>
+        <Region VBox.vgrow="ALWAYS"/>
         <HBox alignment="CENTER_LEFT" spacing="10">
             <Label fx:id="avatar" styleClass="avatar"/>
             <VBox spacing="3" HBox.hgrow="ALWAYS">

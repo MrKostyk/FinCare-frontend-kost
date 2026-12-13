@@ -33,6 +33,9 @@ public class Workspace {
         refresh(currentPage);
     }
 
+    public com.fincarefrontend.transfers.RecipientNumbers numbers =
+            new com.fincarefrontend.transfers.RecipientNumbers();
+
     private String currentPage = "Home";
     private final Map<Long, List<JsonNode>> historyCache = new HashMap<>();
 

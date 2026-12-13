@@ -19,7 +19,7 @@ public class Details {
     @FXML
     private void save() {
         ((Stage) name.getScene().getWindow()).close();
-        dialog("SaveRecipient", controller -> ((SaveRecipient) controller).prepare(otherAccount, ""));
+        dialog("SaveRecipient", controller -> ((SaveRecipient) controller).prepare(otherAccount));
     }
 
     public void show(JsonNode t) {

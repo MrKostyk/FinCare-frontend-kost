@@ -2,7 +2,10 @@ package com.fincarefrontend.transfers;
 
 import com.fincarefrontend.api.HistoryFetcher;
 import com.fincarefrontend.Language;
+import com.fasterxml.jackson.databind.JsonNode;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.layout.VBox;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
 
@@ -27,17 +30,76 @@ public class SendMoney {
     private TextField amount, reference;
 
     @FXML
+    private VBox form;
+    @FXML
+    private SaveRecipient formController;
+    @FXML
+    private Button sendButton;
+    private Choice create;
+    private final Map<Long, Choice> savedChoices = new HashMap<>();
+
+    @FXML
     private void initialize() {
-        source.setText(Language.text("From ") + account.path("accountNumber").asText() + " · " + account.path("currency").asText());
-        for (var b : recipients)
-            recipient.getItems().add(new Choice(b.path("targetAccountId").asLong(),
-                    b.path("nickname").asText() + " · " + b.path("currency").asText()));
-        for (var a : accounts) {
-            if (!a.equals(account) && a.path("status").asText().equals("ACTIVE"))
-                recipient.getItems().add(new Choice(a.path("id").asLong(), fullName() + " · " + a.path("currency").asText() + " · " + a.path("accountNumber").asText()));
+        source.setText(Language.text("From ") + account.path("accountNumber").asText()
+                + " · " + account.path("currency").asText());
+        create = new Choice(0, Language.text("New recipient"));
+        recipient.getItems().add(create);
+        for (var item : recipients) addSaved(item);
+        for (var own : accounts) {
+            if (own.path("id").asLong() != account.path("id").asLong() && "ACTIVE".equals(own.path("status").asText())) {
+                recipient.getItems().add(new Choice(own.path("id").asLong(), fullName()
+                        + " · " + own.path("currency").asText() + " · " + own.path("accountNumber").asText()));
+            }
         }
-        if (recipient.getItems().isEmpty()) {
-            message.setText(Language.text("Choose a saved recipient or another active account."));
+        recipient.valueProperty().addListener((obs, previous, selected) -> updateForm());
+        formController.afterSave(item -> {
+            recipient.setValue(addSaved(item));
+            message.setText(Language.text("Recipient saved."));
+        });
+        if (recipient.getItems().size() == 1) recipient.setValue(create);
+        updateForm();
+        recipient.sceneProperty().addListener((obs, old, scene) -> {
+            if (scene != null && !recipients.isEmpty()) loadNumbers();
+        });
+    }
+
+    private Choice addSaved(JsonNode item) {
+        long id = item.path("targetAccountId").asLong();
+        String number = workspace.numbers.number(id);
+        var choice = new Choice(id, item.path("nickname").asText() + " · " + item.path("currency").asText()
+                + (number.isEmpty() ? "" : " · " + number));
+        Choice previous = savedChoices.put(id, choice);
+        if (previous == null) {
+            recipient.getItems().add(choice);
+        } else if (!previous.equals(choice)) {
+            boolean selected = previous.equals(recipient.getValue());
+            recipient.getItems().set(recipient.getItems().indexOf(previous), choice);
+            if (selected) recipient.setValue(choice);
+        }
+        return choice;
+    }
+
+    private void loadNumbers() {
+        var book = workspace.numbers;
+        var saved = recipients;
+        Thread.startVirtualThread(() -> {
+            book.load(saved);
+            Platform.runLater(() -> {
+                if (workspace != null && workspace.numbers == book && recipient.getScene() != null) {
+                    saved.forEach(this::addSaved);
+                }
+            });
+        });
+    }
+
+    private void updateForm() {
+        boolean adding = recipient.getValue() == create;
+        form.setManaged(adding);
+        form.setVisible(adding);
+        sendButton.setDisable(adding || recipient.getValue() == null);
+        message.setText("");
+        if (recipient.getScene() != null && recipient.getScene().getWindow() instanceof Stage window) {
+            window.sizeToScene();
         }
     }
 
@@ -51,7 +113,7 @@ public class SendMoney {
 
     @FXML
     private void send() {
-        if (recipient.getValue() == null) {
+        if (recipient.getValue() == null || recipient.getValue() == create) {
             message.setText(Language.text("Choose a saved recipient or another active account."));
             return;
         }

@@ -31,4 +31,37 @@ class AdminAccountsTest {
         assertEquals(1, entries.size());
         assertEquals("FROZEN", entries.getFirst().status());
     }
+
+    @Test
+    void frozenAccountWithoutCreationEventCanBeRestored() throws Exception {
+        var events = new ObjectMapper().createArrayNode();
+        events.addObject().put("entityId", 55).put("entityType", "ACCOUNT").put("action", "ACCOUNT_FROZEN");
+        var entry = AdminAccounts.collect(page -> events).getFirst();
+        assertEquals(55, entry.id());
+        assertEquals("ACTIVE", AdminAccounts.expectedStatus(entry, "activate"));
+        assertFalse(entry.toString().contains("55"));
+    }
+
+    @Test
+    void pendingAccountCanBeApprovedButNotFrozen() throws Exception {
+        var events = new ObjectMapper().createArrayNode();
+        events.addObject().put("entityId", 91).put("action", "ACCOUNT_CREATED");
+        var entry = AdminAccounts.collect(page -> events).getFirst();
+        assertEquals("PENDING", entry.status());
+        assertEquals("ACTIVE", AdminAccounts.expectedStatus(entry, "activate"));
+        assertThrows(IllegalArgumentException.class, () -> AdminAccounts.expectedStatus(entry, "freeze"));
+    }
+
+    @Test
+    void activationRequiresMatchingOwnerAccountAndStatus() {
+        var entry = new AdminAccounts.Entry(81, "EUR", "FROZEN");
+        var response = new ObjectMapper().createObjectNode().put("userId", 7).put("id", 81).put("status", "ACTIVE");
+        assertThrows(IllegalStateException.class, () -> AdminAccounts.verified(8, entry, "ACTIVE", response));
+        assertThrows(IllegalStateException.class, () -> AdminAccounts.verified(7, entry, "FROZEN", response));
+        var active = AdminAccounts.verified(7, entry, "ACTIVE", response);
+        assertEquals("FROZEN", AdminAccounts.expectedStatus(active, "freeze"));
+        assertFalse(active.canActivate());
+        response.put("id", 82);
+        assertThrows(IllegalStateException.class, () -> AdminAccounts.verified(7, entry, "ACTIVE", response));
+    }
 }

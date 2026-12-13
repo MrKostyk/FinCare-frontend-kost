@@ -6,15 +6,19 @@
     <Label text="%users" styleClass="section-title" wrapText="true"/>
 
     <FlowPane hgap="8" vgap="6">
-        <Button text="%activate.user" onAction="#activate" styleClass="primary"/>
-        <Button text="%suspend.user" onAction="#suspend" styleClass="danger"/>
+        <Button fx:id="activateUser" text="%activate.user" onAction="#activate" styleClass="primary"/>
+        <Button fx:id="suspendUser" text="%suspend.user" onAction="#suspend" styleClass="danger"/>
     </FlowPane>
     
-    <ComboBox fx:id="account" promptText="%select.a.bank.account" maxWidth="Infinity"/>
+    <ListView fx:id="users" minHeight="92" prefHeight="205" VBox.vgrow="ALWAYS"/>
+    <Label text="%select.a.bank.account" styleClass="section-title" wrapText="true"/>
+    <ListView fx:id="bankAccounts" minHeight="68" prefHeight="102">
+        <placeholder><Label text="%select.a.user.first"/></placeholder>
+    </ListView>
     <FlowPane hgap="8" vgap="6">
         <Button fx:id="activateBank" text="%activate.account" onAction="#activateAccount" styleClass="primary"/>
         <Button fx:id="freezeBank" text="%freeze.account" onAction="#freeze" styleClass="danger"/>
     </FlowPane>
-    <ListView fx:id="users" VBox.vgrow="ALWAYS"/>
+
     <Label fx:id="message" wrapText="true" styleClass="message"/>
 </VBox>

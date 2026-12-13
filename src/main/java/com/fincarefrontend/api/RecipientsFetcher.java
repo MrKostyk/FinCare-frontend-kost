@@ -12,7 +12,8 @@ public final class RecipientsFetcher {
         return rows(api.get("beneficiaries"));
     }
 
-    public static JsonNode save(Object body) throws Exception {
-        return api.request("POST", "beneficiaries", body);
+    public static JsonNode save(String number, String nickname) throws Exception {
+        return api.request("POST", "beneficiaries",
+                java.util.Map.of("accountNumber", number, "nickname", nickname));
     }
 }

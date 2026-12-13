@@ -12,6 +12,11 @@ public final class AccountsFetcher {
         return rows(api.get("accounts"));
     }
 
+    public static String number(long id) throws Exception {
+        var account = api.get("accounts/" + id);
+        return account.path("id").asLong() == id ? account.path("accountNumber").asText("") : "";
+    }
+
     public static JsonNode open(Object body) throws Exception {
         return api.request("POST", "accounts", body);
     }

@@ -42,7 +42,11 @@ public class History {
         for (var a : accounts) if (a.path("id").asLong() == sender) currency = a.path("currency").asText();
         for (var b : recipients)
             if (b.path("targetAccountId").asLong() == sender) currency = b.path("currency").asText();
-        return (t.path("sourceAmount").asText() + " " + currency).strip();
+        var amount = t.path("sourceAmount");
+        if (!amount.isNumber()) return "—";
+        var value = amount.decimalValue().stripTrailingZeros();
+        String formatted = value.setScale(Math.max(2, value.scale())).toPlainString();
+        return (formatted + " " + currency).strip();
     }
 
     @FXML

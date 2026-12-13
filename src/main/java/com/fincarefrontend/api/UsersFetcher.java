@@ -10,6 +10,10 @@ public final class UsersFetcher {
         return api.get("users/me");
     }
 
+    public static JsonNode update(java.util.Map<String, String> changes) throws Exception {
+        return api.request("PUT", "users/me", changes);
+    }
+
     public static JsonNode all() throws Exception {
         return api.get("users");
     }
