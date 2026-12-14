@@ -5,4 +5,8 @@
     <Label text="%receive.money" styleClass="heading"/>
     <Label text="%iban"/>
     <TextField fx:id="number" editable="false"/>
+    <Label text="%deposit.amount" styleClass="muted"/>
+    <TextField fx:id="amount"/>
+    <Button text="%deposit" onAction="#deposit" styleClass="primary"/>
+    <Label fx:id="feedback" wrapText="true" styleClass="message"/>
 </VBox>

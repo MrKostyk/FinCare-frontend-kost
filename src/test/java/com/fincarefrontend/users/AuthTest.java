@@ -14,4 +14,12 @@ class AuthTest {
         assertFalse(AuthController.adult(today.minusYears(18).plusDays(1), today));
         assertFalse(AuthController.adult(null, today));
     }
+
+    @Test
+    void registrationRequiresEightCharacterPassword() {
+        assertFalse(AuthController.validPassword(null));
+        assertFalse(AuthController.validPassword("        "));
+        assertFalse(AuthController.validPassword("1234567"));
+        assertTrue(AuthController.validPassword("12345678"));
+    }
 }

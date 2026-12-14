@@ -56,6 +56,13 @@ class BankApiTest {
             var body = new com.fasterxml.jackson.databind.ObjectMapper().readTree(received.remove());
             assertEquals(9, body.path("recipientAccountId").asLong());
             assertEquals("12.34", body.path("sourceAmount").asText());
+
+            new com.fincarefrontend.transfers.HttpTransferDao(client)
+                    .deposit(4, new java.math.BigDecimal("50.00"), 2);
+            assertEquals("POST /api/transfers/deposit?adminAccountId=2", received.remove());
+            var deposit = new com.fasterxml.jackson.databind.ObjectMapper().readTree(received.remove());
+            assertEquals(4, deposit.path("recipientAccountId").asLong());
+            assertEquals(0, deposit.path("amount").decimalValue().compareTo(new java.math.BigDecimal("50.00")));
         } finally {
             server.stop(0);
         }

@@ -76,10 +76,18 @@ public class AuthController {
         });
     }
 
+    static boolean validPassword(String value) {
+        return value != null && !value.isBlank() && value.length() >= 8;
+    }
+
     @FXML
     private void register() {
         if (!adult(birth.getValue(), LocalDate.now())) {
             message.setText(Language.text("Select your date of birth. You must be at least 18."));
+            return;
+        }
+        if (!validPassword(password.getText())) {
+            message.setText(Language.text("Use at least eight characters."));
             return;
         }
         var body = Map.of("email", email.getText().strip(), "password", password.getText(),

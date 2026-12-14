@@ -16,7 +16,7 @@ public final class AdminAccountService {
 
     private final AccountDao accountDao;
     private final UserDao userDao;
-    private final Map<Long, Map<Long, String>> knownNumbers = new HashMap<>();
+    private final Map<Long, Map<Long, Entry>> knownAccounts = new HashMap<>();
 
     public AdminAccountService(AccountDao accountDao, UserDao userDao) {
         this.accountDao = accountDao;
@@ -58,10 +58,14 @@ public final class AdminAccountService {
                     .toList();
         }
         var entries = collect(page -> userDao.events(userId, page));
-        var numbers = knownNumbers.getOrDefault(userId, Map.of());
+        var known = knownAccounts.getOrDefault(userId, Map.of());
         return entries.stream()
-                .map(entry -> new Entry(entry.id(), entry.label(), entry.status(),
-                        numbers.getOrDefault(entry.id(), ""), entry.currency(), "", entry.opened()))
+                .map(entry -> {
+                    Entry details = known.get(entry.id());
+                    if (details == null) return entry;
+                    return new Entry(entry.id(), entry.label(), entry.status(),
+                            details.number(), details.currency(), details.balance(), details.opened());
+                })
                 .toList();
     }
 
@@ -76,9 +80,7 @@ public final class AdminAccountService {
         String expected = expectedStatus(entry, action);
         JsonNode response = accountDao.change(entry.id(), action);
         Entry updated = verified(owner, entry, expected, response);
-        if (!updated.number().isBlank()) {
-            knownNumbers.computeIfAbsent(owner, key -> new HashMap<>()).put(entry.id(), updated.number());
-        }
+        knownAccounts.computeIfAbsent(owner, key -> new HashMap<>()).put(entry.id(), updated);
         return updated;
     }
 

@@ -125,9 +125,10 @@ public class HomeController {
         var cutoff = LocalDate.now().minusDays(Math.max(0, days - 1)).atStartOfDay(ZoneId.systemDefault()).toInstant();
         Map<String, BigDecimal> sums = new LinkedHashMap<>();
         for (var t : transfers) {
+            Instant created = TransferService.createdAt(t);
             if (account == null || t.path("senderAccountId").asLong() != account.path("id").asLong()
                     || !t.path("status").asText().equals("COMPLETED")
-                    || (days > 0 && Instant.parse(t.path("createdAt").asText()).isBefore(cutoff))) continue;
+                    || (days > 0 && (created == null || created.isBefore(cutoff)))) continue;
             sums.merge(TransferService.counterparty(t), t.path("sourceAmount").decimalValue(), BigDecimal::add);
         }
         chart.getData().clear();

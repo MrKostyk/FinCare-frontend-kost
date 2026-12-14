@@ -1,29 +1,36 @@
 # FinCare
 
-## Popis:
+FinCare is a university banking application. The JavaFX desktop client manages multi-currency accounts (EUR, USD, UAH), saved recipients, transfers, deposits and transaction history. Administrators approve users and bank accounts. The client talks to the FinCare Spring Boot REST API; only the backend connects to PostgreSQL.
 
-Náš projekt **FinCore** predstavuje pohodlnú mobilnú bankovú aplikáciu na správu financií. Každý používateľ si môže zaregistrovať vlastný účet a v prípade potreby ho odstrániť. Aplikácia umožňuje otvárať bankové účty v troch menách: amerických dolároch (USD), eurách (EUR) a ukrajinských hrivnách (UAH). Používatelia môžu spravovať svoje účty a sledovať aktuálny zostatok. Aplikácia tiež umožňuje prevádzať peniaze medzi účtami, a to aj v rôznych menách.
+## Requirements
 
-## Okná a funkčnosť:
+- JDK 21
+- Maven 3.9+
+- Running FinCare backend at `http://localhost:8080` (see `../FinCare-backend`)
+- A graphical desktop for JavaFX
 
-1. Prihlásenie a registrácia
-2. Osobné údaje
-3. Prevod peňazí
-4. Zoznam príjemcov
-5. Účty
-6. Nastavenia
-7. Admin panel
+## Run
 
-## ER diagrama:
+```bash
+export JAVA_HOME="$HOME/.jdks/jdk-21.0.12.1+1"
+mvn clean javafx:run
+```
 
-![ER diagrama](/ideaAssets/ER.png)
+`BankApi` reads `FINCARE_API_URL` from the process environment, then `.env` in the project root, and defaults to `http://localhost:8080`. Use the server root without `/api`; the client adds that prefix.
 
-https://www.drawdb.app/share/aN1uKdSDOmzWpPx66ra8p06A
+```dotenv
+FINCARE_API_URL=http://localhost:8080
+```
 
-## UML diagrama:
+## Tests
 
-![UML diagrama](/ideaAssets/UML.jpg)
+```bash
+export JAVA_HOME="$HOME/.jdks/jdk-21.0.12.1+1"
+mvn clean test
+```
 
-## Architektúra projektu:
+Tests load JavaFX scenes and therefore require a graphical display.
 
-Naša aplikácia bude využívať JavaFX ako frontend na spracovanie a zobrazenie údajov a bude odosielať požiadavky na údaje na backend. Backend bude vytvorený pomocou Spring Boot a bude spracovávať požiadavky, spravovať bankovú logiku a riadiť autentifikáciu. Ako databázu budeme používať MySQL.
+## Structure
+
+Java sources live under `src/main/java/com/fincarefrontend/` in domain packages (accounts, beneficiaries, transfers, users, api). FXML, CSS and translations are under `src/main/resources/com/fincarefrontend/`. DAOs are interfaces such as `AccountDao` with HTTP implementations, constructed through the `Factory` enum.

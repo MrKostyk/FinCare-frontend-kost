@@ -79,25 +79,33 @@ public class FinCareApp extends Application {
                 Platform.runLater(() -> {
                     root.setDisable(false);
                     window.removeEventFilter(WindowEvent.WINDOW_CLOSE_REQUEST, guard);
-                    success.accept(result);
+                    try {
+                        success.accept(result);
+                    } catch (Throwable error) {
+                        showError(window, error);
+                    }
                 });
-            } catch (Exception e) {
+            } catch (Throwable error) {
                 Platform.runLater(() -> {
                     root.setDisable(false);
                     window.removeEventFilter(WindowEvent.WINDOW_CLOSE_REQUEST, guard);
-                    String message = "Request failed. Check the connection or account status.";
-                    if (e instanceof java.net.ConnectException) message = "Cannot connect to the server.";
-                    if (e instanceof BankApi.Failure failure && failure.status == 401) {
-                        message = "Check your email and password or account approval.";
-                    }
-                    var alert = new Alert(Alert.AlertType.ERROR, Language.text(message));
-                    alert.setHeaderText(null);
-                    alert.setTitle("FinCare");
-                    alert.initOwner(window);
-                    alert.showAndWait();
+                    showError(window, error);
                 });
             }
         });
+    }
+
+    private static void showError(Window window, Throwable error) {
+        String message = "Request failed. Check the connection or account status.";
+        if (error instanceof java.net.ConnectException) message = "Cannot connect to the server.";
+        if (error instanceof BankApi.Failure failure && failure.status == 401) {
+            message = "Check your email and password or account approval.";
+        }
+        var alert = new Alert(Alert.AlertType.ERROR, Language.text(message));
+        alert.setHeaderText(null);
+        alert.setTitle("FinCare");
+        alert.initOwner(window);
+        alert.showAndWait();
     }
 
     public static boolean adminRole() {

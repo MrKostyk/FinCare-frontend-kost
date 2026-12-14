@@ -2,6 +2,7 @@ package com.fincarefrontend.transfers;
 
 import com.fincarefrontend.Factory;
 import com.fincarefrontend.Language;
+import com.fincarefrontend.accounts.Money;
 import com.fasterxml.jackson.databind.JsonNode;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -117,11 +118,7 @@ public class SendMoneyController {
     }
 
     static BigDecimal parseAmount(String input) {
-        String normalized = input.strip().replace(',', '.');
-        if (!normalized.matches("[0-9]+([.][0-9]{1,2})?")) throw new IllegalArgumentException();
-        BigDecimal value = new BigDecimal(normalized);
-        if (value.signum() <= 0) throw new IllegalArgumentException();
-        return value;
+        return Money.parseAmount(input);
     }
 
     @FXML
