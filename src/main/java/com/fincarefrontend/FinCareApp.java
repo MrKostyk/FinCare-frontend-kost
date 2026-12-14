@@ -10,15 +10,19 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.*;
 
+import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 
 public class FinCareApp extends Application {
-    public static final BankApi api = new BankApi();
+    public static final BankApi api = Factory.INSTANCE.getApi();
     public static Stage stage;
-    public static Workspace workspace;
-    public static JsonNode user, account;
-    public static java.util.List<JsonNode> accounts = java.util.List.of(), recipients = java.util.List.of(), transfers = java.util.List.of();
+    public static WorkspaceController workspace;
+    public static JsonNode user;
+    public static JsonNode account;
+    public static List<JsonNode> accounts = List.of();
+    public static List<JsonNode> recipients = List.of();
+    public static List<JsonNode> transfers = List.of();
 
     @Override
     public void start(Stage primary) {
@@ -32,14 +36,16 @@ public class FinCareApp extends Application {
         return new FXMLLoader(FinCareApp.class.getResource(name + ".fxml"), Language.bundle());
     }
 
-    public static void screen(String name, int width, int height) {
+    public static <T> T screen(String name, int width, int height) {
         try {
-            Parent root = loader(name).load();
+            FXMLLoader loader = loader(name);
+            Parent root = loader.load();
             stage.setMinWidth(400);
             stage.setMinHeight(name.equals("Register") ? 510 : 420);
             stage.setScene(new Scene(root, width, height));
             stage.sizeToScene();
             stage.centerOnScreen();
+            return loader.getController();
         } catch (Exception e) {
             throw new IllegalStateException("Cannot open " + name, e);
         }

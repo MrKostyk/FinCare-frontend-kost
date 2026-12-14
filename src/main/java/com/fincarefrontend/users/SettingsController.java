@@ -1,7 +1,7 @@
 package com.fincarefrontend.users;
 
+import com.fincarefrontend.Factory;
 import com.fincarefrontend.Language;
-import com.fincarefrontend.api.UsersFetcher;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
 import javafx.scene.control.Label;
@@ -14,11 +14,25 @@ import java.util.Map;
 
 import static com.fincarefrontend.FinCareApp.*;
 
-public class Settings {
+public class SettingsController {
+
+    private final UserDao userDao = Factory.INSTANCE.getUserDao();
+
     @FXML
-    private TextField first, last, email;
+    private TextField first;
+
     @FXML
-    private PasswordField password, repeat;
+    private TextField last;
+
+    @FXML
+    private TextField email;
+
+    @FXML
+    private PasswordField password;
+
+    @FXML
+    private PasswordField repeat;
+
     @FXML
     private Label message;
 
@@ -58,7 +72,7 @@ public class Settings {
         }
         long owner = user.path("id").asLong();
         run(email, () -> {
-            var result = UsersFetcher.update(changes);
+            var result = userDao.update(changes);
             if (result.path("id").asLong() != owner || !result.hasNonNull("email")) {
                 throw new IOException("Invalid profile response");
             }

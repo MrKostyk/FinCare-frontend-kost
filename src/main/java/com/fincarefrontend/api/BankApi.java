@@ -9,6 +9,8 @@ import java.net.http.*;
 import java.nio.file.*;
 import java.time.Duration;
 import java.util.Properties;
+import java.util.List;
+import java.util.ArrayList;
 
 public final class BankApi {
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(6)).build();
@@ -43,6 +45,12 @@ public final class BankApi {
             super(message);
             this.status = status;
         }
+    }
+
+    public static List<JsonNode> rows(JsonNode array) {
+        var list = new ArrayList<JsonNode>();
+        array.forEach(list::add);
+        return List.copyOf(list);
     }
 
     public JsonNode get(String path) throws Exception {

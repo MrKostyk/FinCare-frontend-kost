@@ -1,9 +1,8 @@
 package com.fincarefrontend.users;
 
+import com.fincarefrontend.accounts.AccountDao;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fincarefrontend.Language;
-import com.fincarefrontend.api.AccountsFetcher;
-import com.fincarefrontend.api.UsersFetcher;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -13,10 +12,34 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-public final class AdminAccounts {
+public final class AdminAccountService {
+
+    private final AccountDao accountDao;
+    private final UserDao userDao;
+    private final Map<Long, Map<Long, String>> knownNumbers = new HashMap<>();
+
+    public AdminAccountService(AccountDao accountDao, UserDao userDao) {
+        this.accountDao = accountDao;
+        this.userDao = userDao;
+    }
+
     private static final Pattern CURRENCY = Pattern.compile("\\b(EUR|USD|UAH)\\b");
 
-    public record Entry(long id, String label, String status) {
+    public record Entry(long id, String label, String status, String number, String currency,
+                        String balance, String opened) {
+
+        Entry(long id, String label, String status) {
+            this(id, label, status, "", "", "", "");
+        }
+
+        Entry withDetails(JsonNode account) {
+            var amount = account.path("balance");
+            String value = amount.isNumber() ? amount.decimalValue().toPlainString() : balance;
+            return new Entry(id, label, account.path("status").asText(status),
+                    account.path("accountNumber").asText(number), account.path("currency").asText(currency),
+                    value, account.path("createdAt").asText(opened));
+        }
+
         boolean canActivate() {
             return status.equals("PENDING") || status.equals("FROZEN");
         }
@@ -27,21 +50,36 @@ public final class AdminAccounts {
         }
     }
 
-    public static List<Entry> forUser(long userId) throws Exception {
-        return collect(page -> UsersFetcher.events(userId, page));
+    public List<Entry> forUser(long userId, boolean own) throws Exception {
+        if (own) {
+            return accountDao.load().stream()
+                    .map(AdminAccountService::fromAccount)
+                    .filter(entry -> !"CLOSED".equals(entry.status()))
+                    .toList();
+        }
+        var entries = collect(page -> userDao.events(userId, page));
+        var numbers = knownNumbers.getOrDefault(userId, Map.of());
+        return entries.stream()
+                .map(entry -> new Entry(entry.id(), entry.label(), entry.status(),
+                        numbers.getOrDefault(entry.id(), ""), entry.currency(), "", entry.opened()))
+                .toList();
     }
 
     static Entry fromAccount(JsonNode account) {
         String number = account.path("accountNumber").asText();
         String suffix = number.length() > 4 ? " · •••• " + number.substring(number.length() - 4) : "";
         return new Entry(account.path("id").asLong(), account.path("currency").asText() + suffix,
-                account.path("status").asText());
+                account.path("status").asText()).withDetails(account);
     }
 
-    static Entry change(long owner, Entry entry, String action) throws Exception {
+    Entry change(long owner, Entry entry, String action) throws Exception {
         String expected = expectedStatus(entry, action);
-        JsonNode response = AccountsFetcher.change(entry.id(), action);
-        return verified(owner, entry, expected, response);
+        JsonNode response = accountDao.change(entry.id(), action);
+        Entry updated = verified(owner, entry, expected, response);
+        if (!updated.number().isBlank()) {
+            knownNumbers.computeIfAbsent(owner, key -> new HashMap<>()).put(entry.id(), updated.number());
+        }
+        return updated;
     }
 
     static String expectedStatus(Entry entry, String action) {
@@ -55,7 +93,7 @@ public final class AdminAccounts {
                 || !expected.equals(response.path("status").asText())) {
             throw new IllegalStateException("Account change was not confirmed");
         }
-        return new Entry(entry.id(), entry.label(), expected);
+        return entry.withDetails(response);
     }
 
     interface AuditPage {
@@ -64,7 +102,8 @@ public final class AdminAccounts {
 
     static List<Entry> collect(AuditPage pages) throws Exception {
         Map<Long, String> states = new LinkedHashMap<>();
-        Map<Long, String> labels = new HashMap<>();
+        Map<Long, String> currencies = new HashMap<>();
+        Map<Long, String> dates = new HashMap<>();
         for (int page = 0; ; page++) {
             var events = pages.load(page);
             if (!events.isArray()) throw new IllegalStateException("Invalid audit response");
@@ -81,18 +120,22 @@ public final class AdminAccounts {
                 if (status == null) continue;
                 // Events arrive newest first. Seeded accounts may have no creation event.
                 states.putIfAbsent(id, status);
-                if ("PENDING".equals(status) || !labels.containsKey(id)) {
+                if ("PENDING".equals(status)) {
                     var currency = CURRENCY.matcher(event.path("description").asText());
-                    String title = currency.find() ? currency.group() : Language.text("Bank account");
-                    String date = event.path("createdAt").asText().replace('T', ' ');
-                    labels.put(id, date.isBlank() ? title : title + " · " + date);
+                    if (currency.find()) currencies.put(id, currency.group());
+                    dates.put(id, event.path("createdAt").asText());
                 }
             }
             if (events.size() < 100) break;
         }
         List<Entry> result = new ArrayList<>();
         states.forEach((id, state) -> {
-            if (!"CLOSED".equals(state)) result.add(new Entry(id, labels.get(id), state));
+            if ("CLOSED".equals(state)) return;
+            String currency = currencies.getOrDefault(id, "");
+            String date = dates.getOrDefault(id, "");
+            String label = currency.isEmpty() ? Language.text("Bank account") : currency;
+            if (!date.isEmpty()) label += " · " + date.replace('T', ' ');
+            result.add(new Entry(id, label, state, "", currency, "", date));
         });
         result.sort(Comparator.comparing(Entry::canActivate).reversed());
         return result;

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fincarefrontend.users.AccountDetailsController"
+      stylesheets="@style.css" styleClass="card" spacing="14" prefWidth="500" minWidth="380">
+    <Label text="%account.details" styleClass="heading"/>
+    <GridPane hgap="14" vgap="10">
+        <columnConstraints>
+            <ColumnConstraints minWidth="115" prefWidth="135"/>
+            <ColumnConstraints hgrow="ALWAYS" minWidth="130"/>
+        </columnConstraints>
+        <Label text="%account.owner" styleClass="muted" wrapText="true" GridPane.rowIndex="0"/>
+        <Label fx:id="owner" wrapText="true" minWidth="0" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+        <Label text="%email" styleClass="muted" wrapText="true" GridPane.rowIndex="1"/>
+        <Label fx:id="email" wrapText="true" minWidth="0" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+        <Label text="%account.id" styleClass="muted" wrapText="true" GridPane.rowIndex="2"/>
+        <Label fx:id="accountId" wrapText="true" minWidth="0" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+        <Label text="%account.number" styleClass="muted" wrapText="true" GridPane.rowIndex="3"/>
+        <Label fx:id="number" wrapText="true" minWidth="0" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+        <Label text="%currency" styleClass="muted" wrapText="true" GridPane.rowIndex="4"/>
+        <Label fx:id="currency" wrapText="true" minWidth="0" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+        <Label text="%account.balance" styleClass="muted" wrapText="true" GridPane.rowIndex="5"/>
+        <Label fx:id="balance" wrapText="true" minWidth="0" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+        <Label text="%account.status" styleClass="muted" wrapText="true" GridPane.rowIndex="6"/>
+        <Label fx:id="status" wrapText="true" minWidth="0" GridPane.columnIndex="1" GridPane.rowIndex="6"/>
+        <Label text="%account.created" styleClass="muted" wrapText="true" GridPane.rowIndex="7"/>
+        <Label fx:id="opened" wrapText="true" minWidth="0" GridPane.columnIndex="1" GridPane.rowIndex="7"/>
+    </GridPane>
+    <Label fx:id="notice" styleClass="muted" text="%account.limited" wrapText="true"/>
+    <Button text="%done" onAction="#close" styleClass="primary" defaultButton="true" cancelButton="true"/>
+</VBox>

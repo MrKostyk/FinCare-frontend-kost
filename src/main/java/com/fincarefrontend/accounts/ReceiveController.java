@@ -5,7 +5,7 @@ import javafx.scene.control.TextField;
 
 import static com.fincarefrontend.FinCareApp.account;
 
-public class Receive {
+public class ReceiveController {
     @FXML
     private TextField number;
 

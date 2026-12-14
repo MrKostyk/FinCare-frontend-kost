@@ -1,7 +1,7 @@
 <?xml version="1.0" ?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fincarefrontend.users.Settings" stylesheets="@style.css" styleClass="card" spacing="12" prefWidth="390">
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fincarefrontend.users.SettingsController" stylesheets="@style.css" styleClass="card" spacing="12" prefWidth="390">
     <Label text="%settings" styleClass="heading" wrapText="true"/>
     <VBox spacing="9" maxWidth="480">
         <Label text="%first.name"/>

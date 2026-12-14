@@ -1,7 +1,12 @@
 package com.fincarefrontend;
 
-import com.fincarefrontend.api.UsersFetcher;
+import com.fincarefrontend.accounts.AccountDao;
+import com.fincarefrontend.beneficiaries.BeneficiaryDao;
+import com.fincarefrontend.transfers.TransferDao;
+import com.fincarefrontend.users.UserDao;
+
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fincarefrontend.transfers.RecipientNumbers;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 
@@ -9,9 +14,16 @@ import java.util.*;
 
 import static com.fincarefrontend.FinCareApp.*;
 
-public class Workspace {
+public class WorkspaceController {
+
+    private final AccountDao accountDao = Factory.INSTANCE.getAccountDao();
+    private final UserDao userDao = Factory.INSTANCE.getUserDao();
+    private final TransferDao transferDao = Factory.INSTANCE.getTransferDao();
+    private final BeneficiaryDao beneficiaryDao = Factory.INSTANCE.getBeneficiaryDao();
+
     @FXML
     private ScrollPane content;
+
     @FXML
     private Button adminNav;
 
@@ -22,19 +34,13 @@ public class Workspace {
         adminNav.setManaged(adminRole());
     }
 
-    public static List<JsonNode> rows(JsonNode array) {
-        var list = new ArrayList<JsonNode>();
-        array.forEach(list::add);
-        return List.copyOf(list);
-    }
-
     @FXML
     private void refreshCurrent() {
         refresh(currentPage);
     }
 
-    public com.fincarefrontend.transfers.RecipientNumbers numbers =
-            new com.fincarefrontend.transfers.RecipientNumbers();
+    public RecipientNumbers numbers =
+            new RecipientNumbers();
 
     private String currentPage = "Home";
     private final Map<Long, List<JsonNode>> historyCache = new HashMap<>();
@@ -42,11 +48,11 @@ public class Workspace {
     public void refresh(String next) {
         long previous = account == null ? -1 : account.path("id").asLong();
         run(content, () -> {
-            var all = com.fincarefrontend.api.AccountsFetcher.load();
+            var all = accountDao.load();
             var selected = all.stream().filter(a -> a.path("id").asLong() == previous).findFirst().orElse(all.isEmpty() ? null : all.getFirst());
-            var saved = com.fincarefrontend.api.RecipientsFetcher.load();
-            var history = selected == null ? List.<JsonNode>of() : com.fincarefrontend.api.HistoryFetcher.load(selected.path("id").asLong());
-            return new Snapshot(all, selected, saved, history, UsersFetcher.profile());
+            var saved = beneficiaryDao.load();
+            var history = selected == null ? List.<JsonNode>of() : transferDao.load(selected.path("id").asLong());
+            return new Snapshot(all, selected, saved, history, userDao.profile());
         }, data -> {
             historyCache.clear();
             if (data.selected() != null) historyCache.put(data.selected().path("id").asLong(), data.history());
@@ -71,7 +77,7 @@ public class Workspace {
             page("Home");
             return;
         }
-        run(content, () -> com.fincarefrontend.api.HistoryFetcher.load(selected.path("id").asLong()), data -> {
+        run(content, () -> transferDao.load(selected.path("id").asLong()), data -> {
             account = selected;
             historyCache.put(key, data);
             transfers = data;

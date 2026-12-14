@@ -1,27 +1,44 @@
 package com.fincarefrontend.users;
 
+import com.fincarefrontend.Factory;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fincarefrontend.Language;
-import com.fincarefrontend.Workspace;
-import com.fincarefrontend.api.AccountsFetcher;
-import com.fincarefrontend.api.UsersFetcher;
+import com.fincarefrontend.api.BankApi;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 
-import java.util.List;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.KeyCode;
 
 import static com.fincarefrontend.FinCareApp.*;
 
-public class Admin {
+public class AdminController {
+
+    private final UserDao userDao = Factory.INSTANCE.getUserDao();
+
+    private final AdminAccountService accountService = new AdminAccountService(Factory.INSTANCE.getAccountDao(), userDao);
+
     @FXML
     private ListView<JsonNode> users;
+
     @FXML
-    private ListView<AdminAccounts.Entry> bankAccounts;
+    private ListView<AdminAccountService.Entry> bankAccounts;
+
     @FXML
     private Label message;
+
     @FXML
-    private Button activateBank, freezeBank, activateUser, suspendUser;
+    private Button activateBank;
+
+    @FXML
+    private Button freezeBank;
+
+    @FXML
+    private Button activateUser;
+
+    @FXML
+    private Button suspendUser;
 
     @FXML
     private void initialize() {
@@ -34,13 +51,19 @@ public class Admin {
                         + " · " + Language.text(item.path("status").asText()));
             }
         });
+        bankAccounts.setCellFactory(view -> accountCell());
+        bankAccounts.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ENTER) {
+                showAccount(bankAccounts.getSelectionModel().getSelectedItem());
+            }
+        });
         bankAccounts.getSelectionModel().selectedItemProperty().addListener((obs, old, entry) -> updateButtons());
         users.getSelectionModel().selectedItemProperty().addListener((obs, old, selected) -> loadAccounts(selected));
         updateButtons();
         users.sceneProperty().addListener((obs, previous, scene) -> {
             if (scene != null) Platform.runLater(() -> {
                 if (users.getScene() == scene && scene.getWindow() != null) {
-                    run(users, UsersFetcher::all, data -> users.getItems().setAll(Workspace.rows(data)));
+                    run(users, userDao::all, data -> users.getItems().setAll(BankApi.rows(data)));
                 }
             });
         });
@@ -55,7 +78,7 @@ public class Admin {
         if (selected == null) return;
         long owner = selected.path("id").asLong();
         boolean own = owner == user.path("id").asLong();
-        run(users, () -> availableAccounts(owner, own), entries -> {
+        run(users, () -> accountService.forUser(owner, own), entries -> {
             if (selected != users.getSelectionModel().getSelectedItem()) return;
             bankAccounts.getItems().setAll(entries);
             if (entries.size() == 1) bankAccounts.getSelectionModel().selectFirst();
@@ -64,10 +87,26 @@ public class Admin {
         });
     }
 
-    private List<AdminAccounts.Entry> availableAccounts(long owner, boolean own) throws Exception {
-        if (!own) return AdminAccounts.forUser(owner);
-        return AccountsFetcher.load().stream().map(AdminAccounts::fromAccount)
-                .filter(entry -> !"CLOSED".equals(entry.status())).toList();
+    private ListCell<AdminAccountService.Entry> accountCell() {
+        var cell = new ListCell<AdminAccountService.Entry>() {
+            @Override
+            protected void updateItem(AdminAccountService.Entry entry, boolean empty) {
+                super.updateItem(entry, empty);
+                setText(empty || entry == null ? null : entry.toString());
+            }
+        };
+        cell.setOnMouseClicked(event -> {
+            if (!cell.isEmpty() && event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2) {
+                showAccount(cell.getItem());
+            }
+        });
+        return cell;
+    }
+
+    private void showAccount(AdminAccountService.Entry entry) {
+        var owner = users.getSelectionModel().getSelectedItem();
+        if (!adminRole() || entry == null || owner == null) return;
+        dialog("AccountDetails", controller -> ((AccountDetailsController) controller).show(owner, entry));
     }
 
     private void updateButtons() {
@@ -106,7 +145,7 @@ public class Admin {
         var selected = users.getSelectionModel().getSelectedItem();
         if (selected == null || !confirm(selected.path("email").asText())) return;
         int index = users.getSelectionModel().getSelectedIndex();
-        run(users, () -> UsersFetcher.change(selected.path("id").asLong(), action), result -> {
+        run(users, () -> userDao.change(selected.path("id").asLong(), action), result -> {
             users.getItems().set(index, result);
             users.getSelectionModel().select(index);
             updateButtons();
@@ -123,7 +162,7 @@ public class Admin {
         long owner = client.path("id").asLong();
         int index = bankAccounts.getSelectionModel().getSelectedIndex();
         message.setText("");
-        run(users, () -> AdminAccounts.change(owner, selected, action), updated -> {
+        run(users, () -> accountService.change(owner, selected, action), updated -> {
             bankAccounts.getItems().set(index, updated);
             bankAccounts.getSelectionModel().clearAndSelect(index);
             updateButtons();

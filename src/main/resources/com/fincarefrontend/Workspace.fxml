@@ -1,7 +1,7 @@
 <?xml version="1.0" ?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fincarefrontend.Workspace" stylesheets="@style.css" styleClass="workspace" prefWidth="1120" prefHeight="710">
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fincarefrontend.WorkspaceController" stylesheets="@style.css" styleClass="workspace" prefWidth="1120" prefHeight="710">
     <top>
         <HBox alignment="CENTER_LEFT" spacing="8" styleClass="topbar">
             <FlowPane alignment="CENTER_LEFT" hgap="8" vgap="4" minWidth="0" HBox.hgrow="ALWAYS">

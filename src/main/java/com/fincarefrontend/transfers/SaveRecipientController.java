@@ -1,9 +1,10 @@
 package com.fincarefrontend.transfers;
 
+import com.fincarefrontend.Factory;
+import com.fincarefrontend.beneficiaries.BeneficiaryDao;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fincarefrontend.Language;
 import com.fincarefrontend.api.BankApi;
-import com.fincarefrontend.api.RecipientsFetcher;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -16,9 +17,16 @@ import java.util.function.Consumer;
 
 import static com.fincarefrontend.FinCareApp.*;
 
-public class SaveRecipient {
+public class SaveRecipientController {
+
+    private final BeneficiaryDao beneficiaryDao = Factory.INSTANCE.getBeneficiaryDao();
+
     @FXML
-    private TextField iban, nickname;
+    private TextField iban;
+
+    @FXML
+    private TextField nickname;
+
     @FXML
     private Label feedback;
     private Consumer<JsonNode> onSaved;
@@ -59,7 +67,7 @@ public class SaveRecipient {
         feedback.setText("");
         run(iban, () -> {
             try {
-                return RecipientsFetcher.save(number, name);
+                return beneficiaryDao.save(number, name);
             } catch (BankApi.Failure error) {
                 if (error.status == 400 || error.status == 404 || error.status == 409) return null;
                 throw error;

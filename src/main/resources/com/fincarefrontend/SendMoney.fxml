@@ -1,7 +1,7 @@
 <?xml version="1.0" ?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fincarefrontend.transfers.SendMoney" stylesheets="@style.css" styleClass="card" spacing="12" prefWidth="470">
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fincarefrontend.transfers.SendMoneyController" stylesheets="@style.css" styleClass="card" spacing="12" prefWidth="470">
     <Label text="%send.money" styleClass="heading" wrapText="true"/>
     <Label fx:id="source" wrapText="true"/>
     <ComboBox minWidth="0" prefWidth="370" fx:id="recipient" promptText="%choose.a.recipient" maxWidth="Infinity"/>

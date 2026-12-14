@@ -1,7 +1,7 @@
 <?xml version="1.0" ?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fincarefrontend.users.Auth" stylesheets="@style.css" styleClass="card" spacing="12" prefWidth="390">
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fincarefrontend.users.AuthController" stylesheets="@style.css" styleClass="card" spacing="12" prefWidth="390">
     <Label text="%fincare" styleClass="brand-large" wrapText="true"/>
     <Label text="%welcome.back" styleClass="heading" wrapText="true"/>
     <Label text="%sign.in.to.your.account" styleClass="muted" wrapText="true"/>

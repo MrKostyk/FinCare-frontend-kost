@@ -1,24 +1,20 @@
 package com.fincarefrontend.transfers;
 
-import com.fincarefrontend.Language;
 import com.fasterxml.jackson.databind.JsonNode;
-import javafx.beans.property.ReadOnlyStringWrapper;
-import javafx.fxml.FXML;
-import javafx.scene.control.*;
+import com.fincarefrontend.Language;
 
-import java.time.*;
+import java.time.Instant;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.*;
+import java.util.Comparator;
+import java.util.List;
 
 import static com.fincarefrontend.FinCareApp.*;
 
-public class History {
-    @FXML
-    private TableView<JsonNode> table;
-    @FXML
-    private TableColumn<JsonNode, String> date, amount, name;
-    @FXML
-    private Label caption;
+public final class TransferService {
+
+    private TransferService() {
+    }
 
     public static List<JsonNode> sorted() {
         return transfers.stream().sorted(Comparator.comparing((JsonNode t) -> Instant.parse(t.path("createdAt").asText())).reversed()).toList();
@@ -47,33 +43,5 @@ public class History {
         var value = amount.decimalValue().stripTrailingZeros();
         String formatted = value.setScale(Math.max(2, value.scale())).toPlainString();
         return (formatted + " " + currency).strip();
-    }
-
-    @FXML
-    private void initialize() {
-        caption.setText(account == null ? Language.text("Open an account to see transactions.") : account.path("accountNumber").asText());
-        date.setCellValueFactory(c -> new ReadOnlyStringWrapper(date(c.getValue())));
-        amount.setCellValueFactory(c -> new ReadOnlyStringWrapper(amount(c.getValue())));
-        name.setCellValueFactory(c -> new ReadOnlyStringWrapper(counterparty(c.getValue())));
-        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-        table.getItems().setAll(sorted());
-        table.setPlaceholder(new Label(Language.text("No transactions yet")));
-        table.setRowFactory(v -> {
-            var row = new TableRow<JsonNode>();
-            row.setOnMouseClicked(e -> {
-                if (!row.isEmpty() && e.getClickCount() == 1) open(row.getItem());
-            });
-            return row;
-        });
-    }
-
-    @FXML
-    private void details() {
-        var selected = table.getSelectionModel().getSelectedItem();
-        if (selected != null) open(selected);
-    }
-
-    public static void open(JsonNode t) {
-        dialog("TransferDetails", c -> ((Details) c).show(t));
     }
 }

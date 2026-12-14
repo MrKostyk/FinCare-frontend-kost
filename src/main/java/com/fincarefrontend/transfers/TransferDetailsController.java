@@ -8,9 +8,18 @@ import javafx.stage.Stage;
 
 import static com.fincarefrontend.FinCareApp.*;
 
-public class Details {
+public class TransferDetailsController {
     @FXML
-    private Label date, amount, reference, name;
+    private Label date;
+
+    @FXML
+    private Label amount;
+
+    @FXML
+    private Label reference;
+
+    @FXML
+    private Label name;
 
     @FXML
     private Button saveContact;
@@ -19,7 +28,7 @@ public class Details {
     @FXML
     private void save() {
         ((Stage) name.getScene().getWindow()).close();
-        dialog("SaveRecipient", controller -> ((SaveRecipient) controller).prepare(otherAccount));
+        dialog("SaveRecipient", controller -> ((SaveRecipientController) controller).prepare(otherAccount));
     }
 
     public void show(JsonNode t) {
@@ -30,9 +39,9 @@ public class Details {
                 && recipients.stream().noneMatch(b -> b.path("targetAccountId").asLong() == otherAccount);
         saveContact.setVisible(canSave);
         saveContact.setManaged(canSave);
-        date.setText(History.date(t));
-        amount.setText(History.amount(t));
+        date.setText(TransferService.date(t));
+        amount.setText(TransferService.amount(t));
         reference.setText(t.path("referenceMessage").asText("—"));
-        name.setText(History.counterparty(t));
+        name.setText(TransferService.counterparty(t));
     }
 }

@@ -1,6 +1,6 @@
 package com.fincarefrontend.accounts;
 
-import com.fincarefrontend.api.AccountsFetcher;
+import com.fincarefrontend.Factory;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
@@ -9,7 +9,10 @@ import java.util.Map;
 
 import static com.fincarefrontend.FinCareApp.*;
 
-public class NewAccount {
+public class NewAccountController {
+
+    private final AccountDao accountDao = Factory.INSTANCE.getAccountDao();
+
     private enum Currency {EUR, USD, UAH}
 
     @FXML
@@ -24,7 +27,7 @@ public class NewAccount {
     @FXML
     private void open() {
         var body = Map.of("currency", currency.getValue().name());
-        run(currency, () -> AccountsFetcher.open(body), created -> {
+        run(currency, () -> accountDao.open(body), created -> {
             account = created;
             ((Stage) currency.getScene().getWindow()).close();
             workspace.refresh("Home");

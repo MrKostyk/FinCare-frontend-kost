@@ -1,6 +1,6 @@
 package com.fincarefrontend.transfers;
 
-import com.fincarefrontend.api.HistoryFetcher;
+import com.fincarefrontend.Factory;
 import com.fincarefrontend.Language;
 import com.fasterxml.jackson.databind.JsonNode;
 import javafx.application.Platform;
@@ -14,7 +14,10 @@ import java.util.*;
 
 import static com.fincarefrontend.FinCareApp.*;
 
-public class SendMoney {
+public class SendMoneyController {
+
+    private final TransferDao transferDao = Factory.INSTANCE.getTransferDao();
+
     private record Choice(long id, String label) {
         @Override
         public String toString() {
@@ -23,16 +26,26 @@ public class SendMoney {
     }
 
     @FXML
-    private Label source, message;
+    private Label source;
+
+    @FXML
+    private Label message;
+
     @FXML
     private ComboBox<Choice> recipient;
+
     @FXML
-    private TextField amount, reference;
+    private TextField amount;
+
+    @FXML
+    private TextField reference;
 
     @FXML
     private VBox form;
+
     @FXML
-    private SaveRecipient formController;
+    private SaveRecipientController formController;
+
     @FXML
     private Button sendButton;
     private Choice create;
@@ -133,7 +146,7 @@ public class SendMoney {
         confirm.setHeaderText(Language.text("Send money"));
         if (confirm.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
         var body = Map.of("senderAccountId", account.path("id").asLong(), "recipientAccountId", id, "sourceAmount", value, "referenceMessage", reference.getText());
-        run(amount, () -> HistoryFetcher.send(body), response -> {
+        run(amount, () -> transferDao.send(body), response -> {
             ((Stage) amount.getScene().getWindow()).close();
             workspace.refresh("Home");
         });

@@ -1,7 +1,6 @@
 package com.fincarefrontend.users;
 
-import com.fincarefrontend.api.AuthFetcher;
-import com.fincarefrontend.FinCareApp;
+import com.fincarefrontend.Factory;
 import com.fincarefrontend.Language;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -11,13 +10,25 @@ import java.util.Map;
 
 import static com.fincarefrontend.FinCareApp.*;
 
-public class Auth {
+public class AuthController {
+
+    private final AuthDao authDao = Factory.INSTANCE.getAuthDao();
+
     @FXML
-    private TextField email, first, last;
+    private TextField email;
+
+    @FXML
+    private TextField first;
+
+    @FXML
+    private TextField last;
+
     @FXML
     private PasswordField password;
+
     @FXML
     private Label message;
+
     @FXML
     private DatePicker birth;
 
@@ -57,7 +68,7 @@ public class Auth {
 
     private void signIn() {
         var body = Map.of("email", email.getText().strip(), "password", password.getText());
-        run(email, () -> AuthFetcher.login(body), response -> {
+        run(email, () -> authDao.login(body), response -> {
             user = response.get("user");
             api.token = response.path("token").asText();
             screen("Workspace", 1140, 710);
@@ -73,9 +84,10 @@ public class Auth {
         }
         var body = Map.of("email", email.getText().strip(), "password", password.getText(),
                 "firstName", first.getText().strip(), "lastName", last.getText().strip());
-        run(email, () -> AuthFetcher.register(body), response -> {
-            back();
-            ((Label) FinCareApp.stage.getScene().lookup("#message")).setText(Language.text("Registered. You can sign in after administrator approval."));
+        run(email, () -> authDao.register(body), response -> {
+            AuthController login = screen("Login", 440, 470);
+            login.email.setText(body.get("email"));
+            login.message.setText(Language.text("Awaiting admin approval."));
         });
     }
 }

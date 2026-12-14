@@ -10,8 +10,8 @@ class AuthTest {
     @Test
     void registrationOpensOnEighteenthBirthday() {
         var today = LocalDate.of(2026, 12, 9);
-        assertTrue(Auth.adult(today.minusYears(18), today));
-        assertFalse(Auth.adult(today.minusYears(18).plusDays(1), today));
-        assertFalse(Auth.adult(null, today));
+        assertTrue(AuthController.adult(today.minusYears(18), today));
+        assertFalse(AuthController.adult(today.minusYears(18).plusDays(1), today));
+        assertFalse(AuthController.adult(null, today));
     }
 }

@@ -1,9 +1,10 @@
 package com.fincarefrontend.accounts;
 
+import com.fincarefrontend.Factory;
 import com.fincarefrontend.Language;
-import com.fincarefrontend.api.AccountsFetcher;
 import javafx.scene.layout.TilePane;
-import com.fincarefrontend.transfers.History;
+import com.fincarefrontend.transfers.HistoryController;
+import com.fincarefrontend.transfers.TransferService;
 import javafx.fxml.FXML;
 import javafx.scene.chart.PieChart;
 import javafx.scene.control.*;
@@ -15,17 +16,55 @@ import java.util.*;
 
 import static com.fincarefrontend.FinCareApp.*;
 
-public class Home {
+public class HomeController {
+
+    private final AccountDao accountDao = Factory.INSTANCE.getAccountDao();
+
     @FXML
     private TilePane mainPage;
+
     @FXML
-    private VBox accountCards, recentRows, legend;
+    private VBox accountCards;
+
     @FXML
-    private Label avatar, railName, number, balance, accountStatus, chartTotal;
+    private VBox recentRows;
+
     @FXML
-    private Button sendButton, receiveButton, freezeButton, deleteButton;
+    private VBox legend;
+
+    @FXML
+    private Label avatar;
+
+    @FXML
+    private Label railName;
+
+    @FXML
+    private Label number;
+
+    @FXML
+    private Label balance;
+
+    @FXML
+    private Label accountStatus;
+
+    @FXML
+    private Label chartTotal;
+
+    @FXML
+    private Button sendButton;
+
+    @FXML
+    private Button receiveButton;
+
+    @FXML
+    private Button freezeButton;
+
+    @FXML
+    private Button deleteButton;
+
     @FXML
     private ComboBox<String> period;
+
     @FXML
     private PieChart chart;
 
@@ -65,10 +104,10 @@ public class Home {
         period.getItems().setAll(Language.text("Last 7 days"), Language.text("Last 30 days"), Language.text("Last 90 days"), Language.text("All time"));
         period.getSelectionModel().select(1);
         updateDashboard();
-        History.sorted().stream().limit(5).forEach(t -> {
-            var row = new Hyperlink(History.date(t) + "   " + History.counterparty(t) + "   " + History.amount(t));
+        TransferService.sorted().stream().limit(5).forEach(t -> {
+            var row = new Hyperlink(TransferService.date(t) + "   " + TransferService.counterparty(t) + "   " + TransferService.amount(t));
             row.setWrapText(true);
-            row.setOnAction(e -> History.open(t));
+            row.setOnAction(e -> HistoryController.open(t));
             recentRows.getChildren().add(row);
         });
         if (transfers.isEmpty()) recentRows.getChildren().add(new Label(Language.text("No transactions yet")));
@@ -89,7 +128,7 @@ public class Home {
             if (account == null || t.path("senderAccountId").asLong() != account.path("id").asLong()
                     || !t.path("status").asText().equals("COMPLETED")
                     || (days > 0 && Instant.parse(t.path("createdAt").asText()).isBefore(cutoff))) continue;
-            sums.merge(History.counterparty(t), t.path("sourceAmount").decimalValue(), BigDecimal::add);
+            sums.merge(TransferService.counterparty(t), t.path("sourceAmount").decimalValue(), BigDecimal::add);
         }
         chart.getData().clear();
         legend.getChildren().clear();
@@ -147,7 +186,7 @@ public class Home {
         alert.initOwner(stage);
         if (alert.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
         long key = account.path("id").asLong();
-        run(number, () -> AccountsFetcher.change(key, action), result -> workspace.refresh("Home"));
+        run(number, () -> accountDao.change(key, action), result -> workspace.refresh("Home"));
     }
 
     private void resizeTiles() {

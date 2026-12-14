@@ -1,7 +1,7 @@
 <?xml version="1.0" ?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fincarefrontend.transfers.SaveRecipient" stylesheets="@style.css" spacing="9" prefWidth="360">
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fincarefrontend.transfers.SaveRecipientController" stylesheets="@style.css" spacing="9" prefWidth="360">
     <TextField fx:id="iban" promptText="%recipient.iban" maxWidth="Infinity"/>
     <TextField fx:id="nickname" promptText="%nickname" maxWidth="Infinity"/>
     <Button fx:id="saveRecipient" text="%save.recipient" onAction="#save" styleClass="primary"/>
