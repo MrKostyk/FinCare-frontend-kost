@@ -10,6 +10,7 @@
                 <Button text="%home" onAction="#home" styleClass="nav"/>
                 <Button text="%history" onAction="#history" styleClass="nav"/>
                 <Button fx:id="adminNav" text="%admin" onAction="#admin" styleClass="nav"/>
+                <Button fx:id="auditsNav" text="%audits" onAction="#audits" styleClass="nav"/>
             </FlowPane>
             <FlowPane alignment="CENTER_RIGHT" hgap="4" vgap="4" prefWidth="230" minWidth="134" maxWidth="230">
                 <Button text="%settings" onAction="#settings" styleClass="nav"/>

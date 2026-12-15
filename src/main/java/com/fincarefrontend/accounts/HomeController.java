@@ -2,23 +2,28 @@ package com.fincarefrontend.accounts;
 
 import com.fincarefrontend.Factory;
 import com.fincarefrontend.Language;
-import javafx.scene.layout.TilePane;
 import com.fincarefrontend.transfers.HistoryController;
+import com.fincarefrontend.transfers.Transfer;
 import com.fincarefrontend.transfers.TransferService;
 import javafx.fxml.FXML;
 import javafx.scene.chart.PieChart;
 import javafx.scene.control.*;
+import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
 
 import java.math.BigDecimal;
-import java.time.*;
-import java.util.*;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
 
 import static com.fincarefrontend.FinCareApp.*;
 
 public class HomeController {
 
-    private final AccountDao accountDao = Factory.INSTANCE.getAccountDao();
+    private final AccountService accountService = Factory.INSTANCE.getAccountService();
 
     @FXML
     private TilePane mainPage;
@@ -77,62 +82,95 @@ public class HomeController {
         });
         mainPage.heightProperty().addListener((obs, previous, height) -> resizeTiles());
         mainPage.widthProperty().addListener((obs, previous, width) -> resizeTiles());
-        railName.setText(fullName());
-        avatar.setText(fullName().strip().substring(0, 1));
-        for (var item : accounts) {
-            String iban = item.path("accountNumber").asText();
-            String suffix = iban.length() > 4 ? " · •••• " + iban.substring(iban.length() - 4) : "";
-            var button = new Button(item.path("currency").asText() + suffix);
+
+        String name = fullName().strip();
+
+        railName.setText(name);
+        avatar.setText(name.isEmpty() ? "?" : name.substring(0, 1));
+
+        for (var item : session.accounts) {
+            var button = new Button(item.label());
+
             button.setMaxWidth(Double.MAX_VALUE);
-            button.getStyleClass().add(item.equals(account) ? "primary" : "account-card");
+
+            boolean selected = session.account != null && Objects.equals(item.id(), session.account.id());
+
+            button.getStyleClass().add(selected ? "primary" : "account-card");
             button.setOnAction(e -> workspace.select(item));
             accountCards.getChildren().add(button);
         }
-        boolean active = account != null && account.path("status").asText().equals("ACTIVE");
-        number.setText(account == null ? Language.text("Open your first account") : account.path("accountNumber").asText());
-        balance.setText(account == null ? "" : Money.compact(account.path("balance").decimalValue()) + " " + account.path("currency").asText());
-        if (account != null) balance.setTooltip(new Tooltip(account.path("balance").decimalValue().toPlainString() + " " + account.path("currency").asText()));
-        accountStatus.setText(account == null ? "" : Language.text(account.path("status").asText()));
+
+        boolean active = session.account != null && session.account.status() == Account.Status.ACTIVE;
+
+        number.setText(session.account == null
+                ? Language.text("Open your first account") : session.account.accountNumber());
+        balance.setText(session.account == null ? "" : Money.compact(session.account.balance()) + " "
+                + session.account.currency().name());
+
+        if (session.account != null) {
+            balance.setTooltip(new Tooltip(session.account.balance().toPlainString() + " "
+                    + session.account.currency().name()));
+        }
+
+        accountStatus.setText(session.account == null ? "" : Language.text(session.account.status().name()));
         sendButton.setDisable(!active);
-        receiveButton.setDisable(account == null);
-        boolean frozen = account != null && "FROZEN".equals(account.path("status").asText());
+        receiveButton.setDisable(session.account == null);
+
+        boolean frozen = session.account != null && session.account.status() == Account.Status.FROZEN;
+
         freezeButton.setText(Language.text(frozen ? "Unfreeze account" : "Freeze account"));
         freezeButton.setDisable(!(active || frozen) || !adminRole());
         freezeButton.setVisible(adminRole());
         freezeButton.setManaged(adminRole());
-        deleteButton.setDisable(account == null || account.path("status").asText().equals("CLOSED"));
-        period.getItems().setAll(Language.text("Last 7 days"), Language.text("Last 30 days"), Language.text("Last 90 days"), Language.text("All time"));
+        deleteButton.setDisable(session.account == null || session.account.status() == Account.Status.CLOSED);
+        period.getItems().setAll(Language.text("Last 7 days"), Language.text("Last 30 days"),
+                Language.text("Last 90 days"), Language.text("All time"));
         period.getSelectionModel().select(1);
+
         updateDashboard();
-        TransferService.sorted().stream().limit(5).forEach(t -> {
-            var row = new Hyperlink(TransferService.date(t) + "   " + TransferService.counterparty(t) + "   " + TransferService.amount(t));
+
+        TransferService.sorted(session.transfers).stream().limit(5).forEach(t -> {
+            var row = new Hyperlink(TransferService.date(t) + "   "
+                    + TransferService.counterparty(t, session) + "   " + TransferService.amount(t, session));
             row.setWrapText(true);
             row.setOnAction(e -> HistoryController.open(t));
             recentRows.getChildren().add(row);
+
         });
-        if (transfers.isEmpty()) recentRows.getChildren().add(new Label(Language.text("No transactions yet")));
+        if (session.transfers.isEmpty())
+            recentRows.getChildren().add(new Label(Language.text("No transactions yet")));
     }
 
     @FXML
     private void updateDashboard() {
-        if (period.getValue() == null) return;
+        if (period.getValue() == null)
+            return;
+
         int days = switch (period.getSelectionModel().getSelectedIndex()) {
             case 0 -> 7;
             case 1 -> 30;
             case 2 -> 90;
             default -> 0;
         };
+
         var cutoff = LocalDate.now().minusDays(Math.max(0, days - 1)).atStartOfDay(ZoneId.systemDefault()).toInstant();
+
         Map<String, BigDecimal> sums = new LinkedHashMap<>();
-        for (var t : transfers) {
-            Instant created = TransferService.createdAt(t);
-            if (account == null || t.path("senderAccountId").asLong() != account.path("id").asLong()
-                    || !t.path("status").asText().equals("COMPLETED")
+
+        for (Transfer transfer : session.transfers) {
+            Instant created = transfer.createdAt();
+
+            if (session.account == null || transfer.sourceAmount() == null
+                    || !Objects.equals(transfer.senderAccountId(), session.account.id())
+                    || !transfer.completed()
                     || (days > 0 && (created == null || created.isBefore(cutoff)))) continue;
-            sums.merge(TransferService.counterparty(t), t.path("sourceAmount").decimalValue(), BigDecimal::add);
+
+            sums.merge(TransferService.counterparty(transfer, session), transfer.sourceAmount(), BigDecimal::add);
         }
+
         chart.getData().clear();
         legend.getChildren().clear();
+
         sums.forEach((name, value) -> {
             chart.getData().add(new PieChart.Data(name, value.doubleValue()));
             legend.getChildren().add(new Label(name + "   " + Money.compact(value)));
@@ -142,13 +180,13 @@ public class HomeController {
 
     @FXML
     private void newAccount() {
-        dialog("NewAccount", c -> {
+        dialog("NewAccount", controller -> {
         });
     }
 
     @FXML
     private void sendFromMain() {
-        dialog("SendMoney", c -> {
+        dialog("SendMoney", controller -> {
         });
     }
 
@@ -164,13 +202,13 @@ public class HomeController {
 
     @FXML
     private void receive() {
-        dialog("Receive", c -> {
+        dialog("Receive", controller -> {
         });
     }
 
     @FXML
     private void freezeMain() {
-        confirm("FROZEN".equals(account.path("status").asText()) ? "activate" : "freeze");
+        confirm(session.account.status() == Account.Status.FROZEN ? "activate" : "freeze");
     }
 
     @FXML
@@ -179,21 +217,32 @@ public class HomeController {
     }
 
     private void confirm(String action) {
-        var alert = new Alert(Alert.AlertType.CONFIRMATION, Language.text(switch (action) {
-            case "activate" -> "Unfreeze account";
-            case "freeze" -> "Freeze this account?";
-            default -> "Close this account?";
-        }) + "\n" + number.getText());
+        var alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.CONFIRMATION,
+                Language.text(switch (action) {
+                    case "activate" -> "Unfreeze account";
+                    case "freeze" -> "Freeze this account?";
+                    default -> "Close this account?";
+                }) + "\n" + number.getText());
+
         alert.initOwner(stage);
-        if (alert.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
-        long key = account.path("id").asLong();
-        run(number, () -> accountDao.change(key, action), result -> workspace.refresh("Home"));
+
+        if (alert.showAndWait().orElse(javafx.scene.control.ButtonType.CANCEL)
+                != javafx.scene.control.ButtonType.OK) return;
+
+        long key = session.account.id();
+
+        run(number, () -> switch (action) {
+            case "activate" -> accountService.activate(key);
+            case "freeze" -> accountService.freeze(key);
+            default -> accountService.close(key);
+        }, result -> workspace.refresh("Home"));
     }
 
     private void resizeTiles() {
         var insets = mainPage.getInsets();
         double width = mainPage.getWidth() - insets.getLeft() - insets.getRight();
         double height = mainPage.getHeight() - insets.getTop() - insets.getBottom();
+
         mainPage.setPrefTileHeight(width >= 1030 && height >= 440 ? height : -1);
     }
 }

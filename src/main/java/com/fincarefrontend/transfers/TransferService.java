@@ -1,63 +1,106 @@
 package com.fincarefrontend.transfers;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fincarefrontend.Language;
+import com.fincarefrontend.Session;
+import com.fincarefrontend.api.BankApi;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.Comparator;
 import java.util.List;
-
-import static com.fincarefrontend.FinCareApp.*;
+import java.util.Objects;
 
 public final class TransferService {
 
-    private TransferService() {
+    private final BankApi api;
+
+    public TransferService(BankApi api) {
+        this.api = api;
     }
 
-    public static Instant createdAt(JsonNode t) {
-        String value = t.path("createdAt").asText("");
-        if (value.isBlank()) return null;
-        try {
-            return Instant.parse(value);
-        } catch (DateTimeParseException error) {
-            return null;
-        }
+    public List<Transfer> load(long accountId) throws Exception {
+        return api.getList("transfers/account/" + accountId, Transfer.class);
     }
 
-    public static List<JsonNode> sorted() {
-        return transfers.stream().sorted(Comparator.comparing((JsonNode t) -> {
-            Instant created = createdAt(t);
+    public Transfer send(TransferRequest request) throws Exception {
+        return api.request("POST", "transfers", request, Transfer.class);
+    }
+
+    public Transfer deposit(DepositRequest request, long adminAccountId) throws Exception {
+        return api.request("POST", "transfers/deposit?adminAccountId=" + adminAccountId, request, Transfer.class);
+    }
+
+    public static List<Transfer> sorted(List<Transfer> transfers) {
+        return transfers.stream().sorted(Comparator.comparing((Transfer transfer) -> {
+            Instant created = transfer.createdAt();
             return created == null ? Instant.EPOCH : created;
         }).reversed()).toList();
     }
 
-    public static String date(JsonNode t) {
-        Instant created = createdAt(t);
-        if (created == null) return "—";
+    public static String date(Transfer transfer) {
+        Instant created = transfer.createdAt();
+
+        if (created == null)
+            return "—";
+
         return DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault()).format(created);
     }
 
-    public static String counterparty(JsonNode t) {
-        long sender = t.path("senderAccountId").asLong();
-        long other = sender == account.path("id").asLong() ? t.path("recipientAccountId").asLong() : sender;
-        for (var a : accounts) if (a.path("id").asLong() == other) return fullName();
-        for (var b : recipients) if (b.path("targetAccountId").asLong() == other) return b.path("nickname").asText();
-        return t.path("type").asText().equals("DEPOSIT") ? Language.text("Bank deposit") : Language.text("Unsaved counterparty");
+    public static String counterparty(Transfer transfer, Session session) {
+        if (session.account == null)
+            return "—";
+
+        if (transfer.deposit())
+            return Language.text("Bank deposit");
+
+        Long sender = transfer.senderAccountId();
+        Long other = Objects.equals(sender, session.account.id()) ? transfer.recipientAccountId() : sender;
+
+        if (session.user == null)
+            return "—";
+
+        for (var account : session.accounts)
+            if (Objects.equals(account.id(), other))
+                return session.user.fullName();
+
+        for (var beneficiary : session.recipients) {
+            if (Objects.equals(beneficiary.targetAccountId(), other))
+                return beneficiary.nickname();
+        }
+
+        return Language.text("Unsaved counterparty");
     }
 
-    public static String amount(JsonNode t) {
-        if (account == null) return "—";
-        long selected = account.path("id").asLong();
-        long sender = t.path("senderAccountId").asLong();
-        long recipient = t.path("recipientAccountId").asLong();
-        boolean incoming = recipient == selected && sender != selected;
-        var amount = incoming ? t.path("destinationAmount") : t.path("sourceAmount");
-        if (!amount.isNumber()) return "—";
-        var value = amount.decimalValue().stripTrailingZeros();
+    public static String amount(Transfer transfer, Session session) {
+        if (session.account == null)
+            return "—";
+
+        Long selected = session.account.id();
+        Long sender = transfer.senderAccountId();
+        Long recipient = transfer.recipientAccountId();
+        boolean incoming = Objects.equals(recipient, selected) && !Objects.equals(sender, selected);
+        BigDecimal amount = incoming ? transfer.destinationAmount() : transfer.sourceAmount();
+
+        if (amount == null)
+            return "—";
+
+        BigDecimal value = amount.stripTrailingZeros();
         String formatted = value.setScale(Math.max(2, value.scale())).toPlainString();
-        return (formatted + " " + account.path("currency").asText()).strip();
+        String currency = session.account.currency() == null ? "" : session.account.currency().name();
+
+        return (formatted + " " + currency).strip();
+    }
+
+    public record TransferRequest(
+            Long senderAccountId,
+            Long recipientAccountId,
+            BigDecimal sourceAmount,
+            String referenceMessage
+    ) {
+    }
+
+    public record DepositRequest(Long recipientAccountId, BigDecimal amount) {
     }
 }

@@ -15,17 +15,16 @@
         <Label fx:id="email" wrapText="true" minWidth="0" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
         <Label text="%account.id" styleClass="muted" wrapText="true" GridPane.rowIndex="2"/>
         <Label fx:id="accountId" wrapText="true" minWidth="0" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
-        <Label text="%account.number" styleClass="muted" wrapText="true" GridPane.rowIndex="3"/>
+        <Label fx:id="numberLabel" text="%account.number" styleClass="muted" wrapText="true" GridPane.rowIndex="3"/>
         <Label fx:id="number" wrapText="true" minWidth="0" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
-        <Label text="%currency" styleClass="muted" wrapText="true" GridPane.rowIndex="4"/>
+        <Label fx:id="currencyLabel" text="%currency" styleClass="muted" wrapText="true" GridPane.rowIndex="4"/>
         <Label fx:id="currency" wrapText="true" minWidth="0" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
-        <Label text="%account.balance" styleClass="muted" wrapText="true" GridPane.rowIndex="5"/>
+        <Label fx:id="balanceLabel" text="%account.balance" styleClass="muted" wrapText="true" GridPane.rowIndex="5"/>
         <Label fx:id="balance" wrapText="true" minWidth="0" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
         <Label text="%account.status" styleClass="muted" wrapText="true" GridPane.rowIndex="6"/>
         <Label fx:id="status" wrapText="true" minWidth="0" GridPane.columnIndex="1" GridPane.rowIndex="6"/>
-        <Label text="%account.created" styleClass="muted" wrapText="true" GridPane.rowIndex="7"/>
+        <Label fx:id="openedLabel" text="%account.created" styleClass="muted" wrapText="true" GridPane.rowIndex="7"/>
         <Label fx:id="opened" wrapText="true" minWidth="0" GridPane.columnIndex="1" GridPane.rowIndex="7"/>
     </GridPane>
-    <Label fx:id="notice" styleClass="muted" text="%account.limited" wrapText="true"/>
     <Button text="%done" onAction="#close" styleClass="primary" defaultButton="true" cancelButton="true"/>
 </VBox>

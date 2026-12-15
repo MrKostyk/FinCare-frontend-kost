@@ -1,14 +1,17 @@
 package com.fincarefrontend.transfers;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fincarefrontend.beneficiaries.BeneficiaryService;
+import com.fincarefrontend.beneficiaries.RecipientNumbers;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class RecipientTest {
+
     @Test
     void normalizesPastedAccountNumber() {
-        assertEquals("FC1207771234567812345678", SaveRecipientController.normalize(" fc12 0777 12345678 12345678 "));
+        assertEquals("FC1207771234567812345678",
+                BeneficiaryService.normalize(" fc12 0777 12345678 12345678 "));
     }
 
     @Test
@@ -21,13 +24,10 @@ class RecipientTest {
     }
 
     @Test
-    void loadsOnlyNumbersPresentInResponse() throws Exception {
-        var saved = new ObjectMapper().createArrayNode();
-        saved.addObject().put("targetAccountId", 21).put("accountNumber", "FC1207771234567812345678");
-        saved.addObject().put("targetAccountId", 22).put("nickname", "No number");
+    void clearingASessionForgetsRecipientNumbers() {
         var book = new RecipientNumbers();
-        book.load(com.fincarefrontend.api.BankApi.rows(saved));
-        assertEquals("FC1207771234567812345678", book.number(21));
-        assertEquals("", book.number(22));
+        book.remember(21, "FC1207771234567812345678");
+        book.clear();
+        assertEquals("", book.number(21));
     }
 }

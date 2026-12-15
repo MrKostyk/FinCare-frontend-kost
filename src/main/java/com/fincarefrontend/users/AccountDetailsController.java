@@ -1,6 +1,5 @@
 package com.fincarefrontend.users;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fincarefrontend.FinCareApp;
 import com.fincarefrontend.Language;
 import javafx.fxml.FXML;
@@ -19,10 +18,19 @@ public class AccountDetailsController {
     private Label accountId;
 
     @FXML
+    private Label numberLabel;
+
+    @FXML
     private Label number;
 
     @FXML
+    private Label currencyLabel;
+
+    @FXML
     private Label currency;
+
+    @FXML
+    private Label balanceLabel;
 
     @FXML
     private Label balance;
@@ -31,28 +39,37 @@ public class AccountDetailsController {
     private Label status;
 
     @FXML
-    private Label opened;
+    private Label openedLabel;
 
     @FXML
-    private Label notice;
+    private Label opened;
 
-    public void show(JsonNode client, AdminAccountService.Entry entry) {
-        if (!FinCareApp.adminRole()) throw new IllegalStateException("Admin access required");
-        owner.setText(client.path("firstName").asText() + " " + client.path("lastName").asText());
-        email.setText(client.path("email").asText());
+    public void show(User client, AdminAccountService.Entry entry) {
+        if (!FinCareApp.adminRole())
+            throw new IllegalStateException("Admin access required");
+
+        owner.setText(client.fullName());
+        email.setText(client.email());
         accountId.setText(Long.toString(entry.id()));
-        number.setText(display(entry.number()));
-        currency.setText(display(entry.currency()));
-        balance.setText(display(entry.balance()));
-        status.setText(Language.text(entry.status()));
-        opened.setText(display(entry.opened().replace('T', ' ')));
-        boolean incomplete = entry.number().isBlank() || entry.balance().isBlank() || entry.opened().isBlank();
-        notice.setVisible(incomplete);
-        notice.setManaged(incomplete);
+        showRow(numberLabel, number, entry.number());
+        showRow(currencyLabel, currency, entry.currency());
+        showRow(balanceLabel, balance, entry.balance());
+        status.setText(entry.status() == null ? "" : Language.text(entry.status().name()));
+        showRow(openedLabel, opened, entry.opened() == null ? "" : entry.opened().replace('T', ' '));
     }
 
-    private String display(String value) {
-        return value.isBlank() ? Language.bundle().getString("account.unavailable") : value;
+    private void showRow(Label label, Label value, String text) {
+        boolean visible = !blank(text);
+
+        label.setVisible(visible);
+        label.setManaged(visible);
+        value.setVisible(visible);
+        value.setManaged(visible);
+        value.setText(visible ? text : "");
+    }
+
+    private boolean blank(String value) {
+        return value == null || value.isBlank();
     }
 
     @FXML

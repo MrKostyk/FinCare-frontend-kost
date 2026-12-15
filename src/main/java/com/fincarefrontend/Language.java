@@ -16,9 +16,12 @@ public final class Language {
     }
 
     public static String text(String english) {
-        if (!slovak) return english;
+        if (!slovak)
+            return english;
+
         var bundle = bundle();
         String key = english.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", ".").replaceAll("^\\.|\\.$", "");
+
         return bundle.containsKey(key) ? bundle.getString(key) : english;
     }
 }

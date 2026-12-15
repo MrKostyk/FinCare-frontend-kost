@@ -33,4 +33,4 @@ Tests load JavaFX scenes and therefore require a graphical display.
 
 ## Structure
 
-Java sources live under `src/main/java/com/fincarefrontend/` in domain packages (accounts, beneficiaries, transfers, users, api). FXML, CSS and translations are under `src/main/resources/com/fincarefrontend/`. DAOs are interfaces such as `AccountDao` with HTTP implementations, constructed through the `Factory` enum.
+Java sources live under `src/main/java/com/fincarefrontend/` in domain packages (accounts, beneficiaries, transfers, users, audits, api). FXML, CSS and translations are under `src/main/resources/com/fincarefrontend/`. Each domain exposes records, DAO interfaces with HTTP implementations, and services wired through the `Factory` enum; JavaFX controllers handle only view state and call those services.

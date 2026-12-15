@@ -6,10 +6,19 @@ import java.util.Locale;
 
 public final class Money {
     public static BigDecimal parseAmount(String input) {
+        if (input == null)
+            throw new IllegalArgumentException();
+
         String normalized = input.strip().replace(',', '.');
-        if (!normalized.matches("[0-9]+([.][0-9]{1,2})?")) throw new IllegalArgumentException();
+
+        if (!normalized.matches("[0-9]+([.][0-9]{1,2})?"))
+            throw new IllegalArgumentException();
+
         BigDecimal value = new BigDecimal(normalized);
-        if (value.signum() <= 0) throw new IllegalArgumentException();
+
+        if (value.signum() <= 0)
+            throw new IllegalArgumentException();
+
         return value;
     }
 

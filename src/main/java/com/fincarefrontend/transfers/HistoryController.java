@@ -1,43 +1,46 @@
 package com.fincarefrontend.transfers;
 
 import com.fincarefrontend.Language;
-import com.fasterxml.jackson.databind.JsonNode;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
-import javafx.scene.control.*;
-
+import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
+import javafx.scene.control.TableView;
 
 import static com.fincarefrontend.FinCareApp.*;
 
 public class HistoryController {
-    @FXML
-    private TableView<JsonNode> table;
 
     @FXML
-    private TableColumn<JsonNode, String> date;
+    private TableView<Transfer> table;
 
     @FXML
-    private TableColumn<JsonNode, String> amount;
+    private TableColumn<Transfer, String> date;
 
     @FXML
-    private TableColumn<JsonNode, String> name;
+    private TableColumn<Transfer, String> amount;
+
+    @FXML
+    private TableColumn<Transfer, String> name;
 
     @FXML
     private Label caption;
 
     @FXML
     private void initialize() {
-        caption.setText(account == null ? Language.text("Open an account to see transactions.") : account.path("accountNumber").asText());
+        caption.setText(session.account == null
+                ? Language.text("Open an account to see transactions.") : session.account.accountNumber());
         date.setCellValueFactory(c -> new ReadOnlyStringWrapper(TransferService.date(c.getValue())));
-        amount.setCellValueFactory(c -> new ReadOnlyStringWrapper(TransferService.amount(c.getValue())));
-        name.setCellValueFactory(c -> new ReadOnlyStringWrapper(TransferService.counterparty(c.getValue())));
+        amount.setCellValueFactory(c -> new ReadOnlyStringWrapper(TransferService.amount(c.getValue(), session)));
+        name.setCellValueFactory(c -> new ReadOnlyStringWrapper(TransferService.counterparty(c.getValue(), session)));
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-        table.getItems().setAll(TransferService.sorted());
+        table.getItems().setAll(TransferService.sorted(session.transfers));
         table.setPlaceholder(new Label(Language.text("No transactions yet")));
-        table.setRowFactory(v -> {
-            var row = new TableRow<JsonNode>();
-            row.setOnMouseClicked(e -> {
-                if (!row.isEmpty() && e.getClickCount() == 1) open(row.getItem());
+        table.setRowFactory(view -> {
+            var row = new TableRow<Transfer>();
+            row.setOnMouseClicked(event -> {
+                if (!row.isEmpty() && event.getClickCount() == 1) open(row.getItem());
             });
             return row;
         });
@@ -49,7 +52,7 @@ public class HistoryController {
         if (selected != null) open(selected);
     }
 
-    public static void open(JsonNode t) {
-        dialog("TransferDetails", c -> ((TransferDetailsController) c).show(t));
+    public static void open(Transfer transfer) {
+        dialog("TransferDetails", controller -> ((TransferDetailsController) controller).show(transfer));
     }
 }

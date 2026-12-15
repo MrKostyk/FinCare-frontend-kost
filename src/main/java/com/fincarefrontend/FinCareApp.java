@@ -1,28 +1,27 @@
 package com.fincarefrontend;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import com.fincarefrontend.api.ApiException;
 import com.fincarefrontend.api.BankApi;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
-import javafx.stage.*;
+import javafx.scene.control.Alert;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+import javafx.stage.Window;
+import javafx.stage.WindowEvent;
 
-import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 
 public class FinCareApp extends Application {
+
     public static final BankApi api = Factory.INSTANCE.getApi();
+    public static final Session session = new Session();
     public static Stage stage;
     public static WorkspaceController workspace;
-    public static JsonNode user;
-    public static JsonNode account;
-    public static List<JsonNode> accounts = List.of();
-    public static List<JsonNode> recipients = List.of();
-    public static List<JsonNode> transfers = List.of();
 
     @Override
     public void start(Stage primary) {
@@ -45,15 +44,17 @@ public class FinCareApp extends Application {
             stage.setScene(new Scene(root, width, height));
             stage.sizeToScene();
             stage.centerOnScreen();
+
             return loader.getController();
-        } catch (Exception e) {
-            throw new IllegalStateException("Cannot open " + name, e);
+        } catch (Exception error) {
+            throw new IllegalStateException("Cannot open " + name, error);
         }
     }
 
     public static void dialog(String name, Consumer<Object> configure) {
         try {
             var loader = loader(name);
+
             Parent root = loader.load();
             configure.accept(loader.getController());
             Stage popup = new Stage();
@@ -62,17 +63,21 @@ public class FinCareApp extends Application {
             popup.setTitle("FinCare");
             popup.setScene(new Scene(root));
             popup.showAndWait();
-        } catch (Exception e) {
-            throw new IllegalStateException("Cannot open " + name, e);
+        } catch (Exception error) {
+            throw new IllegalStateException("Cannot open " + name, error);
         }
     }
 
     public static <T> void run(javafx.scene.Node anchor, Callable<T> work, Consumer<T> success) {
         Parent root = anchor.getScene().getRoot();
+
         root.setDisable(true);
+
         var window = (Stage) root.getScene().getWindow();
         javafx.event.EventHandler<WindowEvent> guard = WindowEvent::consume;
+
         window.addEventFilter(WindowEvent.WINDOW_CLOSE_REQUEST, guard);
+
         Thread.startVirtualThread(() -> {
             try {
                 T result = work.call();
@@ -97,11 +102,16 @@ public class FinCareApp extends Application {
 
     private static void showError(Window window, Throwable error) {
         String message = "Request failed. Check the connection or account status.";
-        if (error instanceof java.net.ConnectException) message = "Cannot connect to the server.";
-        if (error instanceof BankApi.Failure failure && failure.status == 401) {
+
+        if (error instanceof java.net.ConnectException)
+            message = "Cannot connect to the server.";
+
+        if (error instanceof ApiException failure && failure.status() == 401) {
             message = "Check your email and password or account approval.";
         }
+
         var alert = new Alert(Alert.AlertType.ERROR, Language.text(message));
+
         alert.setHeaderText(null);
         alert.setTitle("FinCare");
         alert.initOwner(window);
@@ -109,11 +119,11 @@ public class FinCareApp extends Application {
     }
 
     public static boolean adminRole() {
-        return user != null && user.path("role").asText().equals("ADMIN");
+        return session.user != null && session.user.admin();
     }
 
     public static String fullName() {
-        return user.path("firstName").asText() + " " + user.path("lastName").asText();
+        return session.user == null ? "" : session.user.fullName();
     }
 
     public static void main(String[] args) {

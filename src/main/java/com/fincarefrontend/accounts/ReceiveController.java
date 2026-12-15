@@ -2,7 +2,7 @@ package com.fincarefrontend.accounts;
 
 import com.fincarefrontend.Factory;
 import com.fincarefrontend.Language;
-import com.fincarefrontend.transfers.TransferDao;
+import com.fincarefrontend.transfers.TransferService;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -14,7 +14,7 @@ import static com.fincarefrontend.FinCareApp.*;
 
 public class ReceiveController {
 
-    private final TransferDao transferDao = Factory.INSTANCE.getTransferDao();
+    private final TransferService transferService = Factory.INSTANCE.getTransferService();
 
     @FXML
     private TextField number;
@@ -27,15 +27,18 @@ public class ReceiveController {
 
     @FXML
     private void initialize() {
-        number.setText(account.path("accountNumber").asText());
+        number.setText(session.account.accountNumber());
     }
 
     @FXML
     private void deposit() {
-        if (!"ACTIVE".equals(account.path("status").asText())) {
+        var account = session.account;
+
+        if (account.status() != Account.Status.ACTIVE) {
             feedback.setText(Language.text("Account must be active."));
             return;
         }
+
         BigDecimal value;
 
         try {
@@ -45,11 +48,10 @@ public class ReceiveController {
             return;
         }
 
-        long adminAccountId = switch (account.path("currency").asText()) {
-            case "EUR" -> 1L;
-            case "USD" -> 2L;
-            case "UAH" -> 3L;
-            default -> 0L;
+        long adminAccountId = account.currency() == null ? 0 : switch (account.currency()) {
+            case EUR -> 1L;
+            case USD -> 2L;
+            case UAH -> 3L;
         };
 
         if (adminAccountId == 0) {
@@ -58,9 +60,11 @@ public class ReceiveController {
         }
 
         feedback.setText("");
-        long accountId = account.path("id").asLong();
 
-        run(amount, () -> transferDao.deposit(accountId, value, adminAccountId), result -> {
+        long accountId = account.id();
+        var request = new TransferService.DepositRequest(accountId, value);
+
+        run(amount, () -> transferService.deposit(request, adminAccountId), result -> {
             ((Stage) amount.getScene().getWindow()).close();
             workspace.refresh("Home");
         });

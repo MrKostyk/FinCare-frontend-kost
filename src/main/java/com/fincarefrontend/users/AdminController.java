@@ -1,26 +1,25 @@
 package com.fincarefrontend.users;
 
 import com.fincarefrontend.Factory;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fincarefrontend.Language;
-import com.fincarefrontend.api.BankApi;
+import com.fincarefrontend.accounts.Account;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-
-import javafx.scene.input.MouseButton;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.MouseButton;
+
+import java.util.Objects;
 
 import static com.fincarefrontend.FinCareApp.*;
 
 public class AdminController {
 
-    private final UserDao userDao = Factory.INSTANCE.getUserDao();
-
-    private final AdminAccountService accountService = new AdminAccountService(Factory.INSTANCE.getAccountDao(), userDao);
+    private final UserService userService = Factory.INSTANCE.getUserService();
+    private final AdminAccountService accountService = Factory.INSTANCE.getAdminAccountService();
 
     @FXML
-    private ListView<JsonNode> users;
+    private ListView<User> users;
 
     @FXML
     private ListView<AdminAccountService.Entry> bankAccounts;
@@ -44,11 +43,11 @@ public class AdminController {
     private void initialize() {
         users.setCellFactory(view -> new ListCell<>() {
             @Override
-            protected void updateItem(JsonNode item, boolean empty) {
+            protected void updateItem(User item, boolean empty) {
                 super.updateItem(item, empty);
-                setText(empty || item == null ? null : item.path("firstName").asText() + " "
-                        + item.path("lastName").asText() + " · " + item.path("email").asText()
-                        + " · " + Language.text(item.path("status").asText()));
+                setText(empty || item == null ? null
+                        : item.fullName() + " · " + item.email() + " · "
+                        + Language.text(item.status() == null ? "" : item.status().name()));
             }
         });
         bankAccounts.setCellFactory(view -> accountCell());
@@ -63,25 +62,35 @@ public class AdminController {
         users.sceneProperty().addListener((obs, previous, scene) -> {
             if (scene != null) Platform.runLater(() -> {
                 if (users.getScene() == scene && scene.getWindow() != null) {
-                    run(users, userDao::all, data -> users.getItems().setAll(BankApi.rows(data)));
+                    run(users, userService::all, data -> users.getItems().setAll(data));
                 }
             });
         });
     }
 
-    private void loadAccounts(JsonNode selected) {
+    private void loadAccounts(User selected) {
         bankAccounts.getItems().clear();
         message.setText("");
         bankAccounts.setPlaceholder(new Label(Language.text(selected == null
                 ? "Select a user first." : "No matching accounts")));
         updateButtons();
-        if (selected == null) return;
-        long owner = selected.path("id").asLong();
-        boolean own = owner == user.path("id").asLong();
+
+        if (selected == null)
+            return;
+
+        long owner = selected.id();
+        boolean own = Objects.equals(selected.id(), session.user.id());
+
         run(users, () -> accountService.forUser(owner, own), entries -> {
-            if (selected != users.getSelectionModel().getSelectedItem()) return;
+            var current = users.getSelectionModel().getSelectedItem();
+
+            if (current == null || !Objects.equals(current.id(), selected.id()))
+                return;
+
             bankAccounts.getItems().setAll(entries);
-            if (entries.size() == 1) bankAccounts.getSelectionModel().selectFirst();
+
+            if (entries.size() == 1)
+                bankAccounts.getSelectionModel().selectFirst();
 
             updateButtons();
         });
@@ -95,30 +104,38 @@ public class AdminController {
                 setText(empty || entry == null ? null : entry.toString());
             }
         };
+
         cell.setOnMouseClicked(event -> {
             if (!cell.isEmpty() && event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2) {
                 showAccount(cell.getItem());
             }
         });
+
         return cell;
     }
 
     private void showAccount(AdminAccountService.Entry entry) {
         var owner = users.getSelectionModel().getSelectedItem();
-        if (!adminRole() || entry == null || owner == null) return;
+
+        if (!adminRole() || entry == null || owner == null)
+            return;
+
         dialog("AccountDetails", controller -> ((AccountDetailsController) controller).show(owner, entry));
     }
 
     private void updateButtons() {
         var selected = users.getSelectionModel().getSelectedItem();
-        boolean active = selected != null && "ACTIVE".equals(selected.path("status").asText());
+        boolean active = selected != null && selected.active();
+
         activateUser.setDisable(selected == null || active);
         suspendUser.setDisable(!active);
+
         var entry = bankAccounts.getSelectionModel().getSelectedItem();
+
         activateBank.setDisable(entry == null || !entry.canActivate());
-        activateBank.setText(Language.text(entry != null && "FROZEN".equals(entry.status())
+        activateBank.setText(Language.text(entry != null && entry.status() == Account.Status.FROZEN
                 ? "Unfreeze account" : "Activate account"));
-        freezeBank.setDisable(entry == null || !"ACTIVE".equals(entry.status()));
+        freezeBank.setDisable(entry == null || entry.status() != Account.Status.ACTIVE);
     }
 
     @FXML
@@ -143,9 +160,17 @@ public class AdminController {
 
     private void updateUser(String action) {
         var selected = users.getSelectionModel().getSelectedItem();
-        if (selected == null || !confirm(selected.path("email").asText())) return;
+
+        if (selected == null || !confirm(selected.email()))
+            return;
+
         int index = users.getSelectionModel().getSelectedIndex();
-        run(users, () -> userDao.change(selected.path("id").asLong(), action), result -> {
+        long id = selected.id();
+
+        run(users, () -> switch (action) {
+            case "activate" -> userService.activate(id);
+            default -> userService.deactivate(id);
+        }, result -> {
             users.getItems().set(index, result);
             users.getSelectionModel().select(index);
             updateButtons();
@@ -156,25 +181,36 @@ public class AdminController {
     private void updateAccount(String action) {
         var client = users.getSelectionModel().getSelectedItem();
         var selected = bankAccounts.getSelectionModel().getSelectedItem();
-        if (client == null || selected == null) return;
+
+        if (client == null || selected == null)
+            return;
+
         String verb = action.equals("activate") ? activateBank.getText() : freezeBank.getText();
-        if (!confirm(verb + "\n" + client.path("email").asText() + "\n" + selected)) return;
-        long owner = client.path("id").asLong();
+
+        if (!confirm(verb + "\n" + client.email() + "\n" + selected))
+            return;
+
+        long owner = client.id();
         int index = bankAccounts.getSelectionModel().getSelectedIndex();
+
         message.setText("");
         run(users, () -> accountService.change(owner, selected, action), updated -> {
             bankAccounts.getItems().set(index, updated);
             bankAccounts.getSelectionModel().clearAndSelect(index);
             updateButtons();
-            message.setText(Language.text("Updated successfully.") + " " + Language.text(updated.status()));
-            if (owner == user.path("id").asLong()) workspace.refresh("Admin");
+            message.setText(Language.text("Updated successfully.") + " "
+                    + Language.text(updated.status().name()));
+            if (Objects.equals(owner, session.user.id()))
+                workspace.refresh("Admin");
         });
     }
 
     private boolean confirm(String subject) {
         var dialog = new Alert(Alert.AlertType.CONFIRMATION, subject);
+
         dialog.setHeaderText(Language.text("Confirm this change?"));
         dialog.initOwner(stage);
+
         return dialog.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
     }
 }

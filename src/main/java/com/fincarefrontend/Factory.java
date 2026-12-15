@@ -1,48 +1,56 @@
 package com.fincarefrontend;
 
+import com.fincarefrontend.accounts.AccountService;
 import com.fincarefrontend.api.BankApi;
-import com.fincarefrontend.accounts.AccountDao;
-import com.fincarefrontend.accounts.HttpAccountDao;
-import com.fincarefrontend.beneficiaries.BeneficiaryDao;
-import com.fincarefrontend.beneficiaries.HttpBeneficiaryDao;
-import com.fincarefrontend.transfers.HttpTransferDao;
-import com.fincarefrontend.transfers.TransferDao;
-import com.fincarefrontend.users.AuthDao;
-import com.fincarefrontend.users.HttpAuthDao;
-import com.fincarefrontend.users.HttpUserDao;
-import com.fincarefrontend.users.UserDao;
+import com.fincarefrontend.audits.AuditService;
+import com.fincarefrontend.beneficiaries.BeneficiaryService;
+import com.fincarefrontend.transfers.TransferService;
+import com.fincarefrontend.users.AdminAccountService;
+import com.fincarefrontend.users.AuthService;
+import com.fincarefrontend.users.UserService;
 
 public enum Factory {
     INSTANCE;
 
     private final BankApi api = new BankApi();
-    private final AccountDao accountDao = new HttpAccountDao(api);
-    private final AuthDao authDao = new HttpAuthDao(api);
-    private final UserDao userDao = new HttpUserDao(api);
-    private final TransferDao transferDao = new HttpTransferDao(api);
-    private final BeneficiaryDao beneficiaryDao = new HttpBeneficiaryDao(api);
+
+    private final AccountService accountService = new AccountService(api);
+    private final AuthService authService = new AuthService(api);
+    private final UserService userService = new UserService(api);
+    private final TransferService transferService = new TransferService(api);
+    private final BeneficiaryService beneficiaryService = new BeneficiaryService(api);
+    private final AuditService auditService = new AuditService(api);
+    private final AdminAccountService adminAccountService = new AdminAccountService(accountService, auditService);
 
     public BankApi getApi() {
         return api;
     }
 
-    public AccountDao getAccountDao() {
-        return accountDao;
+    public AccountService getAccountService() {
+        return accountService;
     }
 
-    public AuthDao getAuthDao() {
-        return authDao;
+    public AuthService getAuthService() {
+        return authService;
     }
 
-    public UserDao getUserDao() {
-        return userDao;
+    public UserService getUserService() {
+        return userService;
     }
 
-    public TransferDao getTransferDao() {
-        return transferDao;
+    public TransferService getTransferService() {
+        return transferService;
     }
 
-    public BeneficiaryDao getBeneficiaryDao() {
-        return beneficiaryDao;
+    public BeneficiaryService getBeneficiaryService() {
+        return beneficiaryService;
+    }
+
+    public AuditService getAuditService() {
+        return auditService;
+    }
+
+    public AdminAccountService getAdminAccountService() {
+        return adminAccountService;
     }
 }

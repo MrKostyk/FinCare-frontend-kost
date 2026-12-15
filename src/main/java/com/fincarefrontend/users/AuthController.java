@@ -3,16 +3,18 @@ package com.fincarefrontend.users;
 import com.fincarefrontend.Factory;
 import com.fincarefrontend.Language;
 import javafx.fxml.FXML;
-import javafx.scene.control.*;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
 
 import java.time.LocalDate;
-import java.util.Map;
 
 import static com.fincarefrontend.FinCareApp.*;
 
 public class AuthController {
 
-    private final AuthDao authDao = Factory.INSTANCE.getAuthDao();
+    private final AuthService authService = Factory.INSTANCE.getAuthService();
 
     @FXML
     private TextField email;
@@ -41,10 +43,6 @@ public class AuthController {
         if (birth != null) birth.setEditable(false);
     }
 
-    public static boolean adult(LocalDate birthday, LocalDate today) {
-        return birthday != null && !birthday.plusYears(18).isAfter(today);
-    }
-
     @FXML
     private void registration() {
         screen("Register", 440, 530);
@@ -67,34 +65,32 @@ public class AuthController {
     }
 
     private void signIn() {
-        var body = Map.of("email", email.getText().strip(), "password", password.getText());
-        run(email, () -> authDao.login(body), response -> {
-            user = response.get("user");
-            api.token = response.path("token").asText();
+        run(email, () -> authService.login(email.getText().strip(), password.getText()), response -> {
+            session.user = response.user();
+            api.token = response.token();
             screen("Workspace", 1140, 710);
             workspace.refresh(adminRole() ? "Admin" : "Home");
         });
     }
 
-    static boolean validPassword(String value) {
-        return value != null && !value.isBlank() && value.length() >= 8;
-    }
-
     @FXML
     private void register() {
-        if (!adult(birth.getValue(), LocalDate.now())) {
+        if (!AuthService.adult(birth.getValue(), LocalDate.now())) {
             message.setText(Language.text("Select your date of birth. You must be at least 18."));
             return;
         }
-        if (!validPassword(password.getText())) {
+
+        if (!AuthService.validPassword(password.getText())) {
             message.setText(Language.text("Use at least eight characters."));
             return;
         }
-        var body = Map.of("email", email.getText().strip(), "password", password.getText(),
-                "firstName", first.getText().strip(), "lastName", last.getText().strip());
-        run(email, () -> authDao.register(body), response -> {
+
+        var request = new AuthService.RegisterRequest(email.getText().strip(), password.getText(),
+                first.getText().strip(), last.getText().strip());
+
+        run(email, () -> authService.register(request), response -> {
             AuthController login = screen("Login", 440, 470);
-            login.email.setText(body.get("email"));
+            login.email.setText(request.email());
             login.message.setText(Language.text("Awaiting admin approval."));
         });
     }
